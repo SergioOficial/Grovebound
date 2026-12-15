@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
       if(roomPrivate&&!roomPassword.equals(supplied)){c.write("{\"type\":\"rejected\",\"reason\":\"Contraseña incorrecta\"}");c.close();return;}
       if(!hosting||playerCount()>=maxPlayers||gameStarted){c.write("{\"type\":\"rejected\",\"reason\":\"La sala está llena o cerrada\"}");c.close();return;}
       String requestedName=hello.optString("name","Jugador").replaceAll("[\\r\\n]","").trim();if(requestedName.isEmpty())requestedName="Jugador";c.name=requestedName.length()>18?requestedName.substring(0,18):requestedName;socket.setSoTimeout(0);clients.add(c);
-      c.write("{\"type\":\"joined\",\"players\":"+ (clients.size()+1)+",\"maxPlayers\":"+maxPlayers+"}");
+      c.write("{\"type\":\"joined\",\"players\":"+ playerCount()+",\"maxPlayers\":"+maxPlayers+"}");
       broadcastLobby();
       String line;while(c.alive&&(line=in.readLine())!=null){if(line.length()>250000)continue;JSONObject msg=new JSONObject(line);String type=msg.optString("type","");
         if("player".equals(type)||"hello".equals(type)||"world".equals(type)){relayFrom(c,line);}else if("sharedChest".equals(type)){dispatch(line);}
