@@ -69,7 +69,11 @@ const V12OFF = { scorp: 0, illus: 0, swolf: 0, mummy: 2, selem: 4, sgolem: 12, s
 const V = 240;
 let WW = 1600, WH = 1600;
 const cv = $('cv');
-let ctx = cv.getContext('2d');
+// Render supersampleado: 3x la resolución lógica para suavizar la ampliación en móviles.
+const RENDER_SCALE = 3;
+cv.width = V * RENDER_SCALE;
+cv.height = V * RENDER_SCALE;
+let ctx = cv.getContext('2d', { alpha: false });
 const mainCtx = ctx;
 ctx.imageSmoothingEnabled = false;
 
@@ -3616,7 +3620,7 @@ function render() {
   const TS = curMap.tspr || treeSprites;
   const sx = shake > .2 ? Math.round((Math.random() * 2 - 1) * shake) : 0, sy = shake > .2 ? Math.round((Math.random() * 2 - 1) * shake) : 0;
   const cx = Math.round(cam.x), cy = Math.round(cam.y);
-  ctx.setTransform(1, 0, 0, 1, -cx + sx, -cy + sy);
+  ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, (-cx + sx) * RENDER_SCALE, (-cy + sy) * RENDER_SCALE);
   ctx.fillStyle = '#1a2a1c'; ctx.fillRect(cx - 8, cy - 8, V + 16, V + 16);
   // suelo
   if (curZone === 'cabin') ctx.drawImage(cabinBG, 0, 0);
@@ -3726,7 +3730,7 @@ function render() {
     rect(x - w / 2 - 1, y + 3 * sc / 2 + 5, w + 2, 4, '#0e0a08'); rect(x - w / 2, y + 3 * sc / 2 + 6, Math.round(w * f), 2, col);
   }
   // destello al recibir daño
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
   drawScreenFx();
   if (redFlash > 0) { ctx.fillStyle = `rgba(255,40,30,${redFlash / .25 * .28})`; ctx.fillRect(0, 0, V, V); }
 }
