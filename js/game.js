@@ -4452,7 +4452,7 @@ function openChest() {
   chestOpened = true; sfx('chest'); paused = true; clearJoy(); heldA = false; $('chMsg').textContent = '';
   renderChest(); $('chest').classList.add('on');
 }
-function closeChest() { sfx('chest'); $('chest').classList.remove('on'); paused = false; last = performance.now(); if (typeof groveLan !== 'undefined' && groveLan.connected && groveLan.role === 'guest') groveLan.sendSharedChest(); }
+function closeChest() { sfx('chest'); $('chest').classList.remove('on'); paused = false; last = performance.now(); if (typeof groveLan !== 'undefined' && groveLan.connected) groveLan.sendSharedChest(); }
 $('chClose').addEventListener('click', closeChest);
 
 /* -- Mapa (ubicación actual) -- */
@@ -6673,7 +6673,7 @@ function groveLanRenderRooms(rooms){
 }
 groveLan.sendPlayer=function(){groveLanSend({type:'player',player:{id:groveCharacterName||'Aventurero',name:groveCharacterName||'Aventurero',x:P.x,y:P.y,ang:P.ang,anim:Math.floor(P.anim)&1,moving:!P.mount&&P.speed>8&&P.dashT<=0,zone:curZone,appearance:{skin:APPEAR.skin,hair:APPEAR.hair,cloth:APPEAR.cloth,style:APPEAR.style}}});};
 groveLan.sendWorld=function(){if(!groveLan.connected||groveLan.role!=='host'||typeof snapshot!=='function')return false;return groveLanSend({type:'world',state:snapshot()});};
-groveLan.sendSharedChest=function(){return groveLan.connected&&groveLan.role==='guest'&&groveLanSend({type:'sharedChest',chest:chestInv.map(s=>s?{id:s.id,n:s.n,dur:s.dur}:null)});};
+groveLan.sendSharedChest=function(){return groveLan.connected&&(groveLan.role==='guest'||groveLan.role==='host')&&groveLanSend({type:'sharedChest',chest:chestInv.map(s=>s?{id:s.id,n:s.n,dur:s.dur}:null)});};
 groveLan.applyWorld=function(state){
  if(groveLan.role!=='guest'||groveLan.worldInitialized||!state||typeof state.lvl!=='number'||groveLan.applyingWorld)return;
  groveLan.applyingWorld=true;
