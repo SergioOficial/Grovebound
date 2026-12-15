@@ -6690,7 +6690,7 @@ window.GroveLan={receive(raw){
  if(msg.type==='disconnected'){groveLan.connected=false;groveLan.remote=null;groveLan.players={};groveLanStatus('Conexión cerrada.');return;}
  if(msg.type==='hello'&&groveLan.role==='host'){groveLan.sendWorld();return;}
  if(msg.type==='world'&&groveLan.role==='guest'){groveLan.applyWorld(msg.state);return;}
- if(msg.type==='sharedChest'&&groveLan.role==='host'&&Array.isArray(msg.chest)){chestInv.fill(null);msg.chest.slice(0,10).forEach((item,i)=>{if(item&&ITEMS[item.id]&&Number.isFinite(Number(item.n))&&Number(item.n)>0){const slot={id:item.id,n:Math.floor(Number(item.n))};if(ITEMS[item.id].dur)slot.dur=clamp(Math.floor(num(item.dur,ITEMS[item.id].dur)),1,ITEMS[item.id].dur);chestInv[i]=slot;}});groveLan.sendWorld();return;}
+ if(msg.type==='sharedChest'&&Array.isArray(msg.chest)){chestInv.fill(null);msg.chest.slice(0,10).forEach((item,i)=>{if(item&&ITEMS[item.id]&&Number.isFinite(Number(item.n))&&Number(item.n)>0){const slot={id:item.id,n:Math.floor(Number(item.n))};if(ITEMS[item.id].dur)slot.dur=clamp(Math.floor(num(item.dur,ITEMS[item.id].dur)),1,ITEMS[item.id].dur);chestInv[i]=slot;}});if(groveLan.role==='host')groveLanSend({type:'sharedChest',chest:chestInv.map(s=>s?{id:s.id,n:s.n,dur:s.dur}:null)});return;}
  if(msg.type==='player'&&msg.player){const id=String(msg.player.id||msg.player.name||'jugador').slice(0,32);groveLan.players[id]=msg.player;groveLan.remote=msg.player;groveLanStatus('Jugadores conectados: '+Object.keys(groveLan.players).length);}
 }};
 $('mLan').addEventListener('click',()=>{$('lanPanel').classList.add('on');groveLanShow('lanHome');});
