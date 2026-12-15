@@ -6406,7 +6406,12 @@ $('creditsBack').addEventListener('click', () => $('creditsPanel').classList.rem
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' && e.key !== 'Backspace') return;
   if ($('creditsPanel').classList.contains('on')) { $('creditsPanel').classList.remove('on'); e.preventDefault(); return; }
-  if ($('inv').classList.contains('on')) { closeInv(); e.preventDefault(); }
+  if ($('lanPanel').classList.contains('on')) { $('lanClose').click(); e.preventDefault(); return; }
+  if ($('charUI').classList.contains('on')) { closeCharUI(); e.preventDefault(); return; }
+  if ($('inv').classList.contains('on')) { closeInv(); e.preventDefault(); return; }
+  if ($('shop').classList.contains('on')) { closeShop(); e.preventDefault(); return; }
+  if ($('mapView').classList.contains('on')) { $('mapClose').click(); e.preventDefault(); return; }
+  if ($('chest').classList.contains('on')) { $('chClose').click(); e.preventDefault(); return; }
 });
 
 /* Grovebound LAN — mundo del anfitrión y perfiles separados */
