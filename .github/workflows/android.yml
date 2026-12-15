@@ -58,15 +58,15 @@ jobs:
           name: grovebound-apk
           path: app/build/outputs/apk/release/grovebound.apk
           if-no-files-found: error
-      - name: Publish Grovebound 1.4.1 release
+      - name: Publish Grovebound 1.4.2 release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.1
+          tag_name: v1.4.2
           target_commitish: main
-          name: Grovebound 1.4.1
+          name: Grovebound 1.4.2
           body: |
-            Lanzamiento de Grovebound 1.4.1.\n\nNovedades:\n- El juego gira automáticamente entre vertical y horizontal según la orientación del teléfono.\n- En horizontal, el escenario cuadrado ocupa la altura disponible y los controles se agrupan a la derecha.\n- Nuevo panel de seis flechas diagonales, con cambio entre joystick y flechas y preferencia guardada.
+            Lanzamiento de Grovebound 1.4.2.\n\nNovedades:\n- En horizontal, los controles se distribuyen en las esquinas del panel lateral.\n- Cruceta de seis direcciones con estética pixelada tipo Minecraft, elevada para dejar libre la zona inferior.\n- Botones de acciones agrupados en la esquina inferior derecha.\n- Se conserva el doble toque para correr y el cambio entre joystick y flechas.
             - Doble toque en la misma flecha para correr; funciona también con las diagonales y se desactiva al soltar.
 
             Novedades:
