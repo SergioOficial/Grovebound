@@ -844,3 +844,115 @@ html,body{
   #charUI .invCard { width:min(78vw,700px); }
   #lanPanel .credits-card { width:min(88vw,700px); }
 }
+
+
+/* Grovebound 1.2.7 — desplazamiento táctil y botones de regreso siempre accesibles */
+.credits-panel,
+#charUI,
+#lanPanel,
+#shop,
+#mapView,
+#chest,
+#inv,
+#overlay {
+  overscroll-behavior: contain;
+}
+.credits-panel,
+#charUI,
+#lanPanel {
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+}
+#creditsPanel .credits-card,
+#lanPanel .credits-card,
+#charUI .invCard {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:min(94vw,620px);
+  max-width:620px;
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  flex:0 0 auto;
+}
+#creditsPanel .credits-card > *,
+#lanPanel .credits-card > *,
+#charUI .invCard > * {
+  flex-shrink:0;
+}
+#creditsPanel .credits-card h2,
+#lanPanel .credits-card h2,
+#charUI .invCard h2 {
+  position:sticky;
+  top:0;
+  z-index:3;
+  padding:8px 0;
+  background:#17251b;
+}
+#creditsBack,
+#lanClose,
+#cDone {
+  position:sticky;
+  bottom:0;
+  z-index:5;
+  display:block;
+  flex:0 0 auto;
+  width:100%;
+  min-height:48px;
+  margin-top:12px;
+  margin-bottom:3px;
+  box-shadow:0 -5px 14px rgba(0,0,0,.28),0 4px 0 #7a5410;
+  touch-action:manipulation;
+}
+#creditsPanel .credits-card { scroll-padding-bottom:64px; }
+#lanPanel .credits-card { scroll-padding-bottom:64px; gap:8px; }
+#charUI .invCard { scroll-padding-bottom:64px; }
+#charUI .crow { flex:0 0 auto; flex-wrap:wrap; }
+#charUI .crow > div { min-width:0; flex-wrap:wrap; }
+#charUI #chCv { flex:0 0 auto; }
+#charUI .character-name-input { flex:0 0 auto; align-self:center; }
+#lanPanel .credits-card p,
+#creditsPanel .credits-card p { overflow-wrap:anywhere; }
+#creditsPanel .credits-card img { flex:0 0 auto; }
+#shop .invCard,
+#mapView .invCard,
+#chest .invCard,
+#inv .invCard,
+#overlay .card {
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#shClose,#mapClose,#chClose,#invClose,
+#slotBack,#optBack,#bestBack,#qClose,#runeClose,
+#dnNo,#dsNo,#cfCancel,#lcNo,#exNo {
+  position:sticky;
+  bottom:0;
+  z-index:5;
+  flex:0 0 auto;
+  min-height:46px;
+  touch-action:manipulation;
+}
+@media (orientation:landscape) and (max-height:600px) {
+  #creditsPanel .credits-card,
+  #lanPanel .credits-card,
+  #charUI .invCard {
+    width:min(88vw,700px);
+    max-height:calc(100dvh - 12px);
+    padding:10px 16px;
+  }
+  #charUI .crow { margin-bottom:6px; }
+  #charUI #chCv { width:84px; height:105px; margin-bottom:5px; }
+  #creditsPanel .credits-portrait { max-height:22dvh; width:auto; object-fit:contain; }
+}
