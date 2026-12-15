@@ -1,24 +1,28 @@
 # Grovebound
 
-**v1.2.1 beta** · Juego de aventura pixel-art para navegador y Android.
+**Versión 1.4.3** · Aventura de acción y exploración pixel-art para Android y navegador.
 
-## Descargar para Android
+## Descargar
 
-[**Descargar grovebound.apk**](https://github.com/SergioOficial/Grovebound/releases/latest/download/grovebound.apk)
+[**Descargar APK Android**](https://github.com/SergioOficial/Grovebound/releases/download/v1.4.3/grovebound.apk)
 
-La compilación firmada también queda disponible en los artefactos de GitHub Actions.
+La APK se publica firmada al completar correctamente la compilación de GitHub Actions.
+
+## Novedades de la 1.4.3
+
+- Multijugador LAN por Wi-Fi para salas públicas y privadas.
+- Salas de 2 a 8 jugadores, búsqueda automática en la red local y contraseña opcional.
+- Lobby con lista de participantes e inicio de partida controlado por el anfitrión.
+- Sincronización inicial del mundo y del cofre compartido.
+- Controles adaptados a horizontal: cruceta de seis direcciones, joystick alternativo y doble toque para correr.
+- Orientación adaptable al girar el dispositivo.
+- Centro de noticias con caché para consulta sin conexión.
+- Mejoras de animaciones, criaturas, navegación y paneles táctiles.
 
 ## Créditos
-- **Director y diseñador:** Brandon
-- **Subdirector, gráficos y mantenimiento:** 𐔌Sergio—Dev
-- **Compilación:** SergioOficial — Pixel-Studios v1.2.1 beta
 
-Licencia privada. La música, la historia y la dirección creativa pertenecen a Brandon. No se autoriza la redistribución sin permiso.
+- Dirección e historia: Brandon.
+- Desarrollo, gráficos y mantenimiento: SergioOficial.
+- Compilación Android: Pixel-Studios.
 
-## v1.2.1 beta
-- Menú de créditos.
-- Nombre de personaje editable y guardado localmente.
-- Aplicación Android mediante WebView en orientación horizontal.
-- Primera capa LAN Android por Wi-Fi en el puerto 47777: conexión y representación del personaje remoto.
-- La sincronización completa del mundo del anfitrión, inventarios, objetos/botín y guardado LAN compartido requiere completar integración y pruebas en varios dispositivos.
-- Los mapas todavía se gestionan dentro del motor principal; no están separados en páginas HTML independientes.
+Licencia privada. No se autoriza la redistribución sin permiso.
