@@ -87,7 +87,8 @@ public class MainActivity extends Activity {
         closeRoom();maxPlayers=Math.max(2,Math.min(8,players));roomPrivate=password!=null&&!password.isEmpty();
         if(roomPrivate&&!password.matches("\\d{2,4}"))return "ERROR: La contraseña debe tener 2 a 4 dígitos.";
         roomPassword=roomPrivate?password:"";gameStarted=false;server=new ServerSocket();server.setReuseAddress(true);server.bind(new InetSocketAddress(TCP_PORT),16);hosting=true;
-        if(localAddress().isEmpty()){closeRoom();return "ERROR: Activa el Wi-Fi y vuelve a intentarlo.";}\n        ServerSocket listening=server;net.execute(()->{while(hosting&&!listening.isClosed()){try{Socket s=listening.accept();net.execute(()->handleClient(s));}catch(Exception e){if(hosting)dispatch("{\"type\":\"error\",\"message\":\"Error aceptando jugador\"}");}}});
+        if(localAddress().isEmpty()){closeRoom();return "ERROR: Activa el Wi-Fi y vuelve a intentarlo.";}
+        ServerSocket listening=server;net.execute(()->{while(hosting&&!listening.isClosed()){try{Socket s=listening.accept();net.execute(()->handleClient(s));}catch(Exception e){if(hosting)dispatch("{\"type\":\"error\",\"message\":\"Error aceptando jugador\"}");}}});
         net.execute(()->{
           try{DatagramSocket ds=new DatagramSocket(UDP_PORT);ds.setBroadcast(true);discoverySocket=ds;byte[] buf=new byte[1024];
             while(hosting&&!ds.isClosed()){DatagramPacket p=new DatagramPacket(buf,buf.length);ds.receive(p);String q=new String(p.getData(),p.getOffset(),p.getLength(),StandardCharsets.UTF_8);
