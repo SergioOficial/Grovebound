@@ -710,11 +710,19 @@ const directionVectors = {
   'up-left':[-1,-1],up:[0,-1],'up-right':[1,-1],
   'down-left':[-1,1],down:[0,1],'down-right':[1,1]
 };
+const directionHeld = new Set();
+const runningDirections = new Set();
+const lastDirectionTap = new Map();
+const DOUBLE_TAP_MS = 330;
 function refreshDirectionInput(){
-  let x=0,y=0;
-  for(const key of directionHeld){const v=directionVectors[key];if(v){x+=v[0];y+=v[1];}}
+  let x=0,y=0,run=false;
+  for(const key of directionHeld){
+    const v=directionVectors[key];
+    if(v){x+=v[0];y+=v[1];}
+    if(runningDirections.has(key))run=true;
+  }
   const mag=Math.hypot(x,y);
-  if(mag){J.x=x/mag;J.y=y/mag;J.mag=1;J.run=false;}
+  if(mag){J.x=x/mag;J.y=y/mag;J.mag=1;J.run=run;}
   else if(!joyId){J.x=J.y=J.mag=0;J.run=false;}
 }
 function setMoveMode(mode){
@@ -723,16 +731,20 @@ function setMoveMode(mode){
   moveModeButton.textContent=arrows?'Joystick':'Flechas';
   moveModeButton.setAttribute('aria-label',arrows?'Usar joystick':'Usar flechas');
   try{localStorage.setItem('grovebound_move_mode',arrows?'arrows':'joystick');}catch(_){}
-  directionHeld.clear();directionPad.querySelectorAll('button').forEach(b=>b.classList.remove('down'));
+  directionHeld.clear();runningDirections.clear();lastDirectionTap.clear();directionPad.querySelectorAll('button').forEach(b=>b.classList.remove('down'));
   if(arrows)clearJoy();else refreshDirectionInput();
 }
 moveModeButton.addEventListener('click',()=>setMoveMode($('controls').classList.contains('dpad-active')?'joystick':'arrows'));
 directionPad.querySelectorAll('button[data-dir]').forEach(button=>{
   const key=button.dataset.dir;
-  const release=()=>{directionHeld.delete(key);button.classList.remove('down');refreshDirectionInput();};
+  const release=()=>{directionHeld.delete(key);runningDirections.delete(key);button.classList.remove('down');refreshDirectionInput();};
   button.addEventListener('pointerdown',e=>{
     e.preventDefault();e.stopPropagation();
     try{button.setPointerCapture(e.pointerId);}catch(_){}
+    const now=performance.now();
+    const previous=lastDirectionTap.get(key)||0;
+    if(previous && now-previous<=DOUBLE_TAP_MS) runningDirections.add(key);
+    lastDirectionTap.set(key,now);
     directionHeld.add(key);button.classList.add('down');refreshDirectionInput();
   });
   button.addEventListener('pointerup',release);
