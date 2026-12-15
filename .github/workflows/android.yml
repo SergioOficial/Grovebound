@@ -1,7 +1,7 @@
 name: Grovebound Android APK
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
     tags: [ 'v*' ]
   workflow_dispatch:
 permissions:
@@ -15,12 +15,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Validate game scripts
+        run: |
+          node --check js/game.js
+          node --check app/src/main/assets/js/game.js
       - uses: gradle/gradle-build-action@v3
         with:
           gradle-version: '8.9'
           arguments: assembleDebug --stacktrace
-      - name: Verify APK exists
-        run: test -s app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify signed APK
+        shell: bash
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify "$APK"
       - uses: actions/upload-artifact@v4
         with:
           name: Grovebound-v1.2.1-beta-APK
