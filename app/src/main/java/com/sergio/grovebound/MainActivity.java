@@ -20,7 +20,7 @@ public class MainActivity extends Activity {
   private WebView web;
   private WifiManager.MulticastLock multicastLock;
   private final ExecutorService net=Executors.newCachedThreadPool();
-  private final Set<Client> clients=ConcurrentHashMap.newKeySet();
+  private final Set<Client> clients=Collections.newSetFromMap(new ConcurrentHashMap<Client,Boolean>());
   private volatile ServerSocket server;
   private volatile boolean hosting=false, roomPrivate=false, gameStarted=false;
   private volatile int maxPlayers=2;
@@ -75,7 +75,6 @@ public class MainActivity extends Activity {
       c.name=hello.optString("name","Jugador");socket.setSoTimeout(0);clients.add(c);
       c.write("{\"type\":\"joined\",\"players\":"+ (clients.size()+1)+",\"maxPlayers\":"+maxPlayers+"}");
       broadcastLobby();
-      if(gameStarted)c.write("{\"type\":\"gameStart\"}");
       String line;while(c.alive&&(line=in.readLine())!=null){if(line.length()>250000)continue;JSONObject msg=new JSONObject(line);String type=msg.optString("type","");
         if("player".equals(type)||"hello".equals(type)||"world".equals(type)){relayFrom(c,line);}
       }
