@@ -3293,6 +3293,7 @@ function drawSpiderFx() {
   }
 }
 function drawSpider(b) {
+  const oval = (x, y, rx, ry, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x, y, Math.max(1, rx), Math.max(1, ry), 0, 0, TAU); ctx.fill(); };
   const el = b.type === 'elite', ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
   const face = Math.cos(b.face || 0) >= 0 ? 1 : -1;
   const phase = (b.anim || 0) * (b.state === 'leap' ? 1.8 : 1);
@@ -3305,8 +3306,8 @@ function drawSpider(b) {
   const bodyY = oy - crouch + (b.state === 'leap' ? -2 : 0);
   // Abdomen grande con placas y reflejos.
   ctx.globalAlpha = .22; circ(ctx, ox - face * 2, oy + 1, el ? 12 : 9, '#000000'); ctx.globalAlpha = 1;
-  ell(ox - face * 2, bodyY - 6, el ? 10 : 8, el ? 7 : 6, shellDark);
-  ell(ox - face * 2, bodyY - 7, el ? 9 : 7, el ? 6 : 5, shell);
+  oval(ox - face * 2, bodyY - 6, el ? 10 : 8, el ? 7 : 6, shellDark);
+  oval(ox - face * 2, bodyY - 7, el ? 9 : 7, el ? 6 : 5, shell);
   rect(ox - face * 5 - 1, bodyY - 10, 5, 2, shellLight);
   rect(ox - face * 3 - 2, bodyY - 7, 3, 2, el ? '#e18a7b' : '#77718e');
   // Ocho patas articuladas: segmentos superiores e inferiores alternan al caminar.
@@ -3323,8 +3324,8 @@ function drawSpider(b) {
     rect(Math.round(kneeX - side), Math.round(kneeY - 1), 2, 1, shellLight);
   }
   // Cefalotórax y cabeza.
-  ell(ox + face * 4, bodyY - 7, el ? 7 : 6, 5, shellDark);
-  ell(ox + face * 4, bodyY - 8, el ? 6 : 5, 4, shell);
+  oval(ox + face * 4, bodyY - 7, el ? 7 : 6, 5, shellDark);
+  oval(ox + face * 4, bodyY - 8, el ? 6 : 5, 4, shell);
   rect(ox + face * 2, bodyY - 11, 6, 2, shellLight);
   // Ojos en dos filas y quelíceros visibles.
   for (let i = 0; i < 3; i++) {

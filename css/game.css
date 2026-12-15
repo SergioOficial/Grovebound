@@ -1157,3 +1157,50 @@ html,body{
   #skTree { width:min(100%,390px); }
   #invDetail { max-height:22dvh; }
 }
+
+
+/* Grovebound 1.3.1 — opciones completas en pantallas pequeñas */
+#overlay .card {
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  width:min(88vw,360px);
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+  min-height:0;
+  overflow:hidden;
+  padding:clamp(12px,3vh,22px) clamp(12px,4vw,20px);
+}
+#overlay .card > h2,
+#overlay .card > p,
+#overlay .card > #ovBtn,
+#overlay .card > #ovExtra { flex:0 0 auto; }
+#optView {
+  box-sizing:border-box;
+  flex:1 1 auto;
+  min-height:0;
+  max-height:100%;
+  overflow-x:hidden;
+  overflow-y:auto;
+  padding:2px 4px 14px;
+  margin-top:10px;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+}
+#optView .ovb {
+  flex:0 0 auto;
+  width:100%;
+  min-height:48px;
+}
+#optBack {
+  position:sticky;
+  bottom:0;
+  z-index:6;
+  margin-top:2px;
+}
+@media (max-height:420px) {
+  #overlay .card { padding:8px 12px; }
+  #overlay .card h2 { font-size:20px; margin-bottom:4px; }
+  #optView { gap:7px; margin-top:6px; padding-bottom:10px; }
+  #optView .ovb { min-height:42px; padding:7px 12px; }
+}
