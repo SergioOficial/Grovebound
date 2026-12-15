@@ -6655,15 +6655,20 @@ function groveLanRenderRooms(rooms){
  const box=$('lanRooms');box.replaceChildren();
  if(!rooms.length){const p=document.createElement('p');p.className='credits-note';p.textContent='No se encontraron salas. Comprueba que ambos dispositivos estén en la misma red Wi-Fi.';box.appendChild(p);return;}
  rooms.forEach(room=>{
-  const b=document.createElement('button');b.className='mb';b.textContent=String(room.name||'Mundo Grovebound')+' · '+room.players+'/'+room.maxPlayers+' jugadores · '+(room.private?'Privada 🔒':'Pública');
+  const card=document.createElement('div');card.className='lan-room-card';
+  const title=document.createElement('b');title.textContent=String(room.name||'Mundo Grovebound');
+  const info=document.createElement('p');info.className='credits-note';info.textContent=room.players+'/'+room.maxPlayers+' jugadores · '+(room.private?'Privada':'Pública');
+  card.append(title,info);
+  let pass=null;
+  if(room.private){pass=document.createElement('input');pass.className='player-name-input';pass.inputMode='numeric';pass.maxLength=4;pass.placeholder='Contraseña de 2 a 4 dígitos';pass.setAttribute('aria-label','Contraseña de la sala');card.appendChild(pass);}
+  const b=document.createElement('button');b.className='mb';b.textContent='Unirse';
   b.addEventListener('click',()=>{
-   const password=room.private?prompt('Introduce la contraseña de 2 a 4 dígitos:'):'';
-   if(room.private&&password===null)return;
+   const password=pass?pass.value.trim():'';
    if(room.private&&!/^\\d{2,4}$/.test(password)){groveLanStatus('La contraseña debe tener 2 a 4 dígitos.');return;}
    const result=window.GroveboundLan.joinRoom(room.ip,password,groveCharacterName||'Aventurero');
    if(String(result).startsWith('ERROR')){groveLanStatus(String(result));return;}
    groveLan.role='guest';groveLan.worldInitialized=false;groveLan.address=room.ip;groveLanShow('lanLobbyView');$('lanLobbyTitle').textContent=room.name||'Sala LAN';$('lanHostControls').classList.add('hidden');groveLanStatus('Solicitando acceso a la sala…');
-  });box.appendChild(b);
+  });card.appendChild(b);box.appendChild(card);
  });
 }
 groveLan.sendPlayer=function(){groveLanSend({type:'player',player:{id:groveCharacterName||'Aventurero',name:groveCharacterName||'Aventurero',x:P.x,y:P.y,ang:P.ang,anim:Math.floor(P.anim)&1,moving:!P.mount&&P.speed>8&&P.dashT<=0,zone:curZone,appearance:{skin:APPEAR.skin,hair:APPEAR.hair,cloth:APPEAR.cloth,style:APPEAR.style}}});};
