@@ -55,8 +55,16 @@ jobs:
           name: grovebound-apk
           path: app/build/outputs/apk/release/grovebound.apk
           if-no-files-found: error
-      - name: Publish tagged APK
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Publish Grovebound 1.2.1 release
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v1.2.1
+          target_commitish: main
+          name: Grovebound 1.2.1
+          body: |
+            Lanzamiento de Grovebound 1.2.1.
+
+            APK Android firmada: grovebound.apk
+          prerelease: false
           files: app/build/outputs/apk/release/grovebound.apk
