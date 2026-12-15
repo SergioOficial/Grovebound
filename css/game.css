@@ -1431,3 +1431,12 @@ html,body{
   #controls #bA{bottom:8px;right:8px}
   #controls #directionPad{bottom:8px;left:8px}
 }
+
+/* Grovebound 1.4.3 — centro de noticias integrado */
+#newsPanel .news-card{width:min(94vw,620px);max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain}
+.news-list{display:flex;flex-direction:column;gap:10px;text-align:left;margin:8px 0 14px}
+.news-item{padding:12px;background:#17271d;border:1px solid #64794d;border-left:4px solid #d7b64b;border-radius:6px}
+.news-item h3{margin:0 0 5px;color:#ffd23f;font-size:16px}
+.news-item small{display:block;color:#b9d8c0;font-size:11px;margin-bottom:7px}
+.news-item p{margin:0;color:#f2f0e4;font-size:13px;line-height:1.5;white-space:pre-wrap}
+#newsPanel .credits-note{line-height:1.45}
