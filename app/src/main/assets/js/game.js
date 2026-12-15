@@ -6649,7 +6649,7 @@ window.GroveboundHandleBack = function(){
 const groveLan={connected:false,role:null,remote:null,players:{},address:'',applyingWorld:false,rooms:[],started:false,worldInitialized:false,lastSent:0};
 function groveLanStatus(message){const el=$('lanStatus');if(el)el.textContent=message;}
 function groveLanSend(message){try{return !!(window.GroveboundLan&&window.GroveboundLan.send(JSON.stringify(message)));}catch(_){return false;}}
-function groveLanShow(view){['lanHome','lanCreateView','lanJoinView','lanLobbyView'].forEach(id=>$(id).classList.toggle('hidden',id!==view));}
+function groveLanShow(view){['lanHome','lanCreateView','lanJoinView','lanLobbyView'].forEach(id=>{const el=$(id);const active=id===view;el.classList.toggle('hidden',!active);el.setAttribute('aria-hidden',String(!active));});const card=$('lanPanel').querySelector('.lan-card');if(card)card.scrollTop=0;}
 function groveLanRenderRooms(rooms){
  const box=$('lanRooms');box.replaceChildren();
  if(!rooms.length){const p=document.createElement('p');p.className='credits-note';p.textContent='No se encontraron salas. Comprueba que ambos dispositivos estén en la misma red Wi-Fi.';box.appendChild(p);return;}
