@@ -479,3 +479,62 @@ html,body{
 #lanPanel .mb{margin-top:7px}
 
 .credits-portrait{display:block;width:100%;max-width:440px;height:auto;margin:10px auto 14px;border:2px solid #b59a58;border-radius:7px;image-rendering:pixelated;box-shadow:0 4px 16px #0009}.credits-people{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.credit-person{padding:9px 6px;background:#203326;border:1px solid #64794d;border-radius:6px}.credit-person b,.credit-person span{display:block}.credit-person b{color:#ffd23f;font-size:15px}.credit-person span{margin-top:4px;color:#eee5ce;font-size:11px;line-height:1.35}
+
+/* Grovebound v1.2.1 — distribución horizontal a pantalla completa */
+@media (orientation: landscape) and (min-width: 600px) {
+  #app {
+    flex-direction: row;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+             env(safe-area-inset-bottom) env(safe-area-inset-left);
+    --s: min(56vw, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  }
+
+  #stage {
+    flex: 0 0 var(--s);
+    width: var(--s);
+    height: 100%;
+    margin: 0;
+  }
+
+  #controls {
+    flex: 1 1 0;
+    width: auto;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    border-top: 0;
+    border-left: 3px solid #26382c;
+    padding: 0;
+  }
+
+  #joyZone {
+    width: 48%;
+    height: 100%;
+  }
+
+  #joyHint {
+    left: calc(50% - 44px);
+    bottom: 18%;
+  }
+
+  #pad {
+    right: calc(10px + env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: min(48%, 250px);
+    gap: 9px 8px;
+  }
+
+  #bA { width: clamp(62px, 10vh, 84px); height: clamp(62px, 10vh, 84px); }
+  #bD { width: clamp(50px, 8vh, 64px); height: clamp(50px, 8vh, 64px); margin-top: 12px; }
+  .sm { width: clamp(40px, 6.5vh, 48px); height: clamp(40px, 6.5vh, 48px); }
+  #bQ { width: clamp(42px, 7vh, 52px); height: clamp(42px, 7vh, 52px); }
+}
+
+/* En pantallas bajas, los paneles conservan el espacio visible */
+@media (orientation: landscape) and (max-height: 420px) {
+  .invCard, .card, .credits-card {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
