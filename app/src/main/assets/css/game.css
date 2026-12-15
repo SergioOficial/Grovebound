@@ -1285,3 +1285,7 @@ html,body{
   #inv .invCard { width:min(94vw,760px); }
   #invBody { max-height:none; }
 }
+
+/* Corrección final de flexibilidad del área desplazable del inventario */
+#inv .invCard > #invBody { flex:1 1 0%; flex-shrink:1; min-height:0; }
+#inv .invCard > #invDetail { flex:0 1 auto; flex-shrink:1; min-height:0; }

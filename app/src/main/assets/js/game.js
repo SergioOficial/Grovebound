@@ -3385,7 +3385,8 @@ function drawSpider(b) {
   const spiderGrid = getSpriteFrameSize(spiderSheet, 8, 16);
   if (spiderGrid) {
     const angle = ((b.face || 0) + TAU) % TAU;
-    const direction = Math.round(angle / TAU * 8) & 7;
+    const horizontal = Math.abs(Math.cos(angle)) >= .72;
+    const direction = horizontal ? (Math.cos(angle) >= 0 ? 0 : 4) : (Math.round(angle / TAU * 8) & 7);
     const moving = b.state === 'chase' && !P.dead && Math.hypot(P.x - b.x, P.y - b.y) > 22 || b.state === 'leap';
     const frame = moving ? Math.floor((b.anim || 0) * 5) % spiderGrid.rows : 0;
     const cellW = spiderGrid.fw, cellH = spiderGrid.fh;
@@ -3464,7 +3465,8 @@ function drawSpider(b) {
 function drawBossSpider(b) {
   const ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
   const angle = ((Number.isFinite(b.face) ? b.face : 0) + TAU) % TAU;
-  const direction = Math.round(angle / TAU * 8) & 7;
+  const horizontal = Math.abs(Math.cos(angle)) >= .72;
+    const direction = horizontal ? (Math.cos(angle) >= 0 ? 0 : 4) : (Math.round(angle / TAU * 8) & 7);
   const frame = b.state === 'chase' || b.state === 'lunge' ? (Math.floor((b.anim || 0) * 5) & 7) : 0;
   const sheet = spriteSheets.spiderBoss;
   if (sheet.complete && sheet.naturalWidth >= 8 && sheet.naturalHeight >= 16) {
