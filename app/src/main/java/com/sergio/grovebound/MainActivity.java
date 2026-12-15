@@ -57,6 +57,7 @@ public class MainActivity extends Activity {
   }
 
   private String localAddress() {
+    String fallback = null;
     try {
       Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
       while (interfaces.hasMoreElements()) {
@@ -65,11 +66,15 @@ public class MainActivity extends Activity {
         Enumeration<InetAddress> addresses = ni.getInetAddresses();
         while (addresses.hasMoreElements()) {
           InetAddress a = addresses.nextElement();
-          if (a instanceof Inet4Address && !a.isLoopbackAddress()) return a.getHostAddress() + ":47777";
+          if (!(a instanceof Inet4Address) || a.isLoopbackAddress()) continue;
+          String ip = a.getHostAddress();
+          String name = ni.getName().toLowerCase();
+          if (name.contains("wlan") || name.contains("wifi")) return ip + ":47777";
+          if (fallback == null) fallback = ip;
         }
       }
     } catch (Exception ignored) {}
-    return "IP no disponible: comprueba el Wi-Fi";
+    return fallback == null ? "IP no disponible: comprueba el Wi-Fi" : fallback + ":47777";
   }
 
   private void readPeer(Socket socket) {
