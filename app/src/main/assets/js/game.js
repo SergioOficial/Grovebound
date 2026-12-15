@@ -120,7 +120,7 @@ function drawBoarPixor(b) {
   }
   if (ay < ax * .55) return drawBoarDirectionSprite(boarSprites.runRight, b, frame, 36, 28, dx < 0, false, true);
   if (ax < ay * .55) return drawBoarDirectionSprite(boarSprites.runUp, b, frame, 36, 28, false, dy > 0, true);
-  return drawBoarDirectionSprite(boarSprites.runDiagonal, b, frame, 36, 28, dx < 0, dy > 0, true);
+  return drawBoarDirectionSprite(boarSprites.runDiagonal, b, frame, 36, 28, dx < 0, false, true);
 }
 function getSpriteFrameSize(img, columns = 8, rows = 16) {
   if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) return null;
