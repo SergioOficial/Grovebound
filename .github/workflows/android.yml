@@ -58,15 +58,15 @@ jobs:
           name: grovebound-apk
           path: app/build/outputs/apk/release/grovebound.apk
           if-no-files-found: error
-      - name: Publish Grovebound 1.2.7 release
+      - name: Publish Grovebound 1.2.8 release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.7
+          tag_name: v1.2.8
           target_commitish: main
-          name: Grovebound 1.2.7
+          name: Grovebound 1.2.8
           body: |
-            Lanzamiento de Grovebound 1.2.7.
+            Lanzamiento de Grovebound 1.2.8.
 
             Novedades:
             - Icono oficial de Grovebound en Android.
