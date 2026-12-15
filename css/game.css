@@ -752,3 +752,95 @@ html,body{
   #invBody { max-height:calc(100dvh - 145px); }
   .credits-card { width:min(88vw,680px); }
 }
+
+
+/* Grovebound 1.2.6: scroll táctil real y regreso visible en todos los paneles */
+#menu, #creditsPanel, #lanPanel, #charUI, #inv, #shop, #mapView, #chest, #overlay {
+  touch-action:pan-y;
+}
+.credits-panel {
+  align-items:flex-start;
+  justify-content:center;
+  overflow-y:auto;
+  touch-action:pan-y;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+.credits-card {
+  flex:0 0 auto;
+  margin:auto;
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  touch-action:pan-y;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+#creditsBack {
+  position:sticky;
+  bottom:0;
+  flex:0 0 auto;
+}
+#charUI {
+  align-items:flex-start;
+  overflow-y:auto;
+  touch-action:pan-y;
+  -webkit-overflow-scrolling:touch;
+}
+#charUI .invCard {
+  flex:0 0 auto;
+  width:min(94vw,520px);
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  touch-action:pan-y;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  margin:auto;
+}
+#cDone {
+  position:sticky;
+  bottom:0;
+  z-index:5;
+  display:block;
+  flex:0 0 auto;
+  width:100%;
+  min-height:48px;
+  margin-top:12px;
+}
+#lanPanel {
+  align-items:flex-start;
+  overflow-y:auto;
+  touch-action:pan-y;
+  -webkit-overflow-scrolling:touch;
+}
+#lanPanel .credits-card {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  width:min(94vw,560px);
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  touch-action:pan-y;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+#lanClose {
+  position:sticky;
+  bottom:0;
+  z-index:5;
+  flex:0 0 auto;
+  width:100%;
+  min-height:48px;
+  margin-top:8px;
+}
+#invBody, #shBody, #slotList, #bestGrid, #qList {
+  touch-action:pan-y;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+@media (orientation:landscape) {
+  #charUI .invCard { width:min(78vw,700px); }
+  #lanPanel .credits-card { width:min(88vw,700px); }
+}
