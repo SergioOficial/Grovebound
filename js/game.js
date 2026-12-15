@@ -122,9 +122,16 @@ function drawBoarPixor(b) {
   if (ax < ay * .55) return drawBoarDirectionSprite(boarSprites.runUp, b, frame, 36, 28, false, dy > 0, true);
   return drawBoarDirectionSprite(boarSprites.runDiagonal, b, frame, 36, 28, dx < 0, dy > 0, true);
 }
+function getSpriteFrameSize(img, columns = 8, rows = 16) {
+  if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) return null;
+  const fw = img.naturalWidth / columns, fh = img.naturalHeight / rows;
+  if (!Number.isInteger(fw) || !Number.isInteger(fh) || fw < 1 || fh < 1) return null;
+  return { fw, fh, columns, rows };
+}
 function drawPixorSheet(img, b, width, height) {
-  if (!img || !img.complete || !img.naturalWidth || img.naturalWidth < 8 || img.naturalHeight < 16) return false;
-  const fw = img.naturalWidth / 8, fh = img.naturalHeight / 16;
+  const grid = getSpriteFrameSize(img, 8, 16);
+  if (!grid) return false;
+  const { fw, fh } = grid;
   const angle = Number.isFinite(b.face) ? b.face : 0;
   const dir = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
   const moving = b.walking !== false && (b.speed > 1 || b.moving || b.state === 'walk' || b.state === 'charge');
@@ -3372,11 +3379,12 @@ function drawSpiderFx() {
 }
 function drawSpider(b) {
   const el = b.type === 'elite';
-  if (spiderSheet.complete && spiderSheet.naturalWidth >= 400 && spiderSheet.naturalHeight >= 768) {
+  const spiderGrid = getSpriteFrameSize(spiderSheet, 8, 16);
+  if (spiderGrid) {
     const angle = ((b.face || 0) + TAU) % TAU;
     const direction = Math.round(angle / TAU * 8) & 7;
-    const frame = Math.floor((b.anim || 0) * 5) & 7;
-    const cellW = 50, cellH = 48;
+    const frame = Math.floor((b.anim || 0) * 5) % spiderGrid.rows;
+    const cellW = spiderGrid.fw, cellH = spiderGrid.fh;
     const ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
     const scale = el ? 1.02 : 0.92;
     const dw = Math.round(cellW * scale), dh = Math.round(cellH * scale);
