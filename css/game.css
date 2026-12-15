@@ -244,7 +244,11 @@ html,body{
 .slot.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,210,63,.35)}
 .slot.asg::after{content:'';position:absolute;top:3px;left:3px;width:7px;height:7px;background:var(--gold);border:1px solid var(--ink)}
 .eqcol .slot{cursor:default}
-#invGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+#invGrid{
+  display:grid;width:min(100%,360px);grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:5px;margin:4px auto 10px;box-sizing:border-box;justify-items:center;
+}
+#invGrid .slot{width:100%;max-width:58px;min-width:0;aspect-ratio:1 / 1;height:auto;box-sizing:border-box;}
 #invDetail{
   min-height:70px;margin-bottom:12px;padding:8px;
   background:rgba(0,0,0,.22);border-radius:6px;font-size:14px;
@@ -1204,3 +1208,13 @@ html,body{
   #optView { gap:7px; margin-top:6px; padding-bottom:10px; }
   #optView .ovb { min-height:42px; padding:7px 12px; }
 }
+
+
+/* Grovebound · ajuste de arañas e inventario móvil */
+#inv .invCard { width:min(92vw,560px); }
+#invGrid { align-self:center; }
+#invGrid .slot { min-height:0; }
+#optView { display:flex;flex:1 1 auto;min-height:0;max-height:100%;width:100%;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;padding:2px 4px max(18px,env(safe-area-inset-bottom));overscroll-behavior:contain;-webkit-overflow-scrolling:touch; }
+#optView .ovb { display:block;flex:0 0 auto;width:100%;min-height:48px;box-sizing:border-box; }
+#optBack { position:sticky;bottom:0;z-index:20;flex:0 0 auto;width:100%;min-height:52px;margin:8px 0 6px;box-shadow:0 4px 0 #a07d12,0 -8px 16px rgba(0,0,0,.22); }
+@media (max-height:520px) { #overlay .card { max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px); } #optView { padding-bottom:14px;gap:7px; } #optView .ovb { min-height:44px;padding:8px 12px; } #optBack { min-height:46px;margin:5px 0 4px; } }

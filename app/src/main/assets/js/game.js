@@ -3181,7 +3181,8 @@ function updateSpider(b, dt) {
   const peaceful = !el && upg.heart === 2; // con el Corazón de Araña, las arañas normales actúan normal pero no atacan
   switch (b.state) {
     case 'chase':
-      b.face = toP;
+      // La araña conserva su última orientación al detenerse; solo gira al desplazarse.
+      if (d > 22) b.face = Math.atan2(dy, dx);
       if (calm) break;
       if (!peaceful) {
         if (el && b.leapCd <= 0 && d > 44 && d < 150) { b.state = 'leapwind'; b.timer = .6; b.tx = P.x; b.ty = P.y; sfxAt('screech', b.x, b.y); break; }
@@ -3225,7 +3226,9 @@ function updateBoss(b, dt) {
   b.immune = b.state === 'cocoon' || b.state === 'cocoonIn';
   switch (b.state) {
     case 'chase':
-      b.face = toP; if (calm) break;
+      // La orientación sigue el desplazamiento y queda fija cuando se detiene o prepara un ataque.
+      if (d > 30) b.face = Math.atan2(dy, dx);
+      if (calm) break;
       if (b.atkCount >= (b.ph === 1 ? 4 : 3) && !(b.ph === 1 ? b.c1 : b.c2)) { b.state = 'cocoonIn'; b.timer = .8; sfxAt('screech', b.x, b.y); break; }
       if (d < 38 && b.atkCd <= 0) { b.state = 'windup'; b.timer = rage ? .3 : .5; sfxAt('golemRise', b.x, b.y); break; }
       if (d >= 40 && d < 130 && b.lungeCd <= 0) { b.state = 'lungeWind'; b.timer = rage ? .3 : .45; sfxAt('alert', b.x, b.y); break; }
