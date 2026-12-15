@@ -58,30 +58,26 @@ jobs:
           name: grovebound-apk
           path: app/build/outputs/apk/release/grovebound.apk
           if-no-files-found: error
-      - name: Publish Grovebound 1.4.2 release
+      - name: Publish Grovebound 1.4.3 release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.2
+          tag_name: v1.4.3
           target_commitish: main
-          name: Grovebound 1.4.2
+          name: Grovebound 1.4.3
           body: |
-            Lanzamiento de Grovebound 1.4.2.\n\nNovedades:\n- En horizontal, los controles se distribuyen en las esquinas del panel lateral.\n- Cruceta de seis direcciones con estética pixelada tipo Minecraft, elevada para dejar libre la zona inferior.\n- Botones de acciones agrupados en la esquina inferior derecha.\n- Se conserva el doble toque para correr y el cambio entre joystick y flechas.
-            - Doble toque en la misma flecha para correr; funciona también con las diagonales y se desactiva al soltar.
+            Grovebound 1.4.3
 
             Novedades:
-            - Corrección del recorte de las animaciones del jabalí: ahora se muestran correctamente los 12 fotogramas de cada hoja.
-            - Cálculo automático del ancho y alto de los fotogramas de las hojas de sprites, sin modificar ni cortar los PNG originales.
-            - Corrección de la animación de cangrejos, cuervos, gólems y arañas mediante las dimensiones reales de sus hojas.
-            - Corrección de la hoja de sprites de la araña normal, que ahora se procesa con sus celdas reales de 48 × 48 píxeles.
-            - La araña venenosa roja es una especie separada y dispara proyectiles que envenenan; la araña común nunca cambia de color por poca vida.
-            - Las arañas normales y rojas muestran solo la celda direccional correspondiente a su movimiento; la reina conserva su apariencia roja de jefa de la primera mazmorra.
-            - Quietas, muestran un fotograma fijo y no giran ni animan sus patas sin moverse.
-            - Inventario reajustado para pantallas pequeñas: contenido adaptable y desplazable, con botón X visible y funcional en la esquina superior.
-            - Nombre del jugador sobre el personaje reducido para no tapar la partida.
-            - Movimiento horizontal de arañas fijado a la celda exacta de derecha o izquierda de la hoja de sprites.
-            - Ajustes con desplazamiento y botón Volver al menú visible en pantallas pequeñas.
-            - Código sincronizado entre la versión web y los recursos Android sin conexión.
+            - Salas LAN públicas y privadas, con contraseña numérica de 2 a 4 dígitos.
+            - Descubrimiento automático de salas en la misma red Wi-Fi, sin escribir direcciones IP.
+            - Salas de 2 a 8 jugadores; el anfitrión espera a los invitados e inicia la partida manualmente.
+            - Transporte LAN TCP con varios clientes y difusión de estados de jugadores.
+            - Panel de noticias integrado, con actualización remota y caché para consultar noticias sin conexión.
+            - Corrección de orientación de la animación diagonal del jabalí.
+            - Arañas direccionales sin giros artificiales; la araña élite conserva su hoja roja desde el inicio.
+            - Controles horizontales repartidos entre ambos lados, cruceta de seis direcciones y doble toque para correr.
+            - Se conserva el cambio entre joystick y flechas y la orientación automática de pantalla.
 
             APK Android firmada: grovebound.apk
           prerelease: false

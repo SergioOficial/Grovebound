@@ -98,7 +98,8 @@ function drawBoarDirectionSprite(img, b, frame, width, height, flipX, flipY, str
   const stripFrames = 12;
   const fw = strip ? img.naturalWidth / stripFrames : img.naturalWidth;
   const fh = img.naturalHeight;
-  if (!fw || !fh || (strip && Math.abs(fw - Math.round(fw)) > .01)) return false;
+  // Canvas drawImage admite coordenadas fraccionarias: algunas tiras PNG (p. ej. 640 px / 12 cuadros) no dividen en píxeles enteros. Rechazarlas hacía caer al jabalí al dibujo de reserva y desalineaba la animación.
+  if (!fw || !fh) return false;
   const cx = Math.round(b.x), cy = Math.round(b.y - height / 2);
   ctx.save();
   ctx.translate(cx, cy);
@@ -3434,23 +3435,24 @@ function drawSpiderFx() {
 }
 function drawSpider(b) {
   const el = b.type === 'elite';
-  const spiderGrid = getSpriteFrameSize(spiderSheet, 8, 16);
+  /* La araña élite usa su hoja roja desde el primer fotograma; nunca se tiñe
+     la araña normal al perder vida. Ambas hojas conservan las mismas 8×16 celdas. */
+  const sheet = el ? spriteSheets.spiderBoss : spiderSheet;
+  const spiderGrid = getSpriteFrameSize(sheet, 8, 16);
   if (spiderGrid) {
-    const angle = ((b.face || 0) + TAU) % TAU;
-    const horizontal = Math.abs(Math.cos(angle)) >= .72;
-    const direction = horizontal ? (Math.cos(angle) >= 0 ? 0 : 4) : (Math.round(angle / TAU * 8) & 7);
-    const moving = b.state === 'chase' && !P.dead && Math.hypot(P.x - b.x, P.y - b.y) > 22 || b.state === 'leap';
-    const frame = moving ? Math.floor((b.anim || 0) * 5) % spiderGrid.rows : 0;
+    const angle = ((Number.isFinite(b.face) ? b.face : 0) + TAU) % TAU;
+    const direction = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
+    const moving = (b.state === 'chase' && !P.dead && Math.hypot(P.x - b.x, P.y - b.y) > 22) || b.state === 'leap';
+    // Ocho columnas direccionales y dieciséis filas de animación.
+    const frame = moving ? Math.floor((Number(b.anim) || 0) * 5) % spiderGrid.rows : 0;
     const cellW = spiderGrid.fw, cellH = spiderGrid.fh;
     const ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
     const scale = el ? 1.02 : 0.92;
     const dw = Math.round(cellW * scale), dh = Math.round(cellH * scale);
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    if (b.hp > 0 && b.max > 0 && b.hp / b.max <= 0.25) ctx.filter = 'sepia(1) saturate(8) hue-rotate(315deg)';
-    ctx.drawImage(spiderSheet, direction * cellW, frame * cellH, cellW, cellH,
+    ctx.drawImage(sheet, direction * cellW, frame * cellH, cellW, cellH,
       ox - Math.round(dw / 2), oy - dh + 5, dw, dh);
-    ctx.filter = 'none';
     ctx.restore();
     if (b.flash > 0) {
       ctx.globalAlpha = .35;
@@ -3867,7 +3869,7 @@ function render() {
   for (const b of boars) vis.push({ k: 'b', y: b.y, o: b });
   for (const it of items) vis.push({ k: 'i', y: it.y, o: it });
   vis.push({ k: 'p', y: P.y, o: P });
-  if (groveLan.connected && groveLan.remote && groveLan.remote.zone === curZone) vis.push({ k: 'remote', y: groveLan.remote.y, o: groveLan.remote });
+  if (groveLan.connected) for (const player of Object.values(groveLan.players)) if (player && player.zone === curZone) vis.push({ k: 'remote', y: player.y, o: player });
   if (curZone === 'forest' && (alchStage === 1 || alchWalking)) vis.push({ k: 'n', y: ALCH.y, o: ALCH });
   if (mountEnt) vis.push({ k: 'n', y: mountEnt.y, o: mountEnt });
   if (P.mount) { RIDE.x = P.x; RIDE.y = P.y; vis.push({ k: 'n', y: P.y - .2, o: RIDE }); }
@@ -6608,7 +6610,7 @@ function frame(now) {
   if (wasPaused && !paused) { mountLock = .45; unpausedAt = performance.now(); atkBuf = 0; dashBuf = 0; heldA = false; } wasPaused = paused;
   stepFx(dtR); render(); updateHUD(dtR);
   if (groveLan.connected && now - groveLan.lastSent > 100) { groveLan.lastSent = now; groveLan.sendPlayer(); }
-  if (groveLan.connected && groveLan.role === 'host' && now - groveLan.lastWorldSent > 1800) { groveLan.lastWorldSent = now; groveLan.sendWorld(); }
+  if (groveLan.connected && groveLan.started && groveLan.role === 'host' && now - groveLan.lastWorldSent > 1800) { groveLan.lastWorldSent = now; groveLan.sendWorld(); }
   requestAnimationFrame(frame);
 }
 resetGame(); showMenu();
@@ -6644,75 +6646,114 @@ window.GroveboundHandleBack = function(){
   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
 };
 
-/* Grovebound LAN — mundo del anfitrión y perfiles separados */
-const groveLan = { connected:false, role:null, remote:null, lastSent:0, lastWorldSent:0, address:'', applyingWorld:false };
-function groveLanStatus(message){ const el=$('lanStatus'); if(el) el.textContent=message; }
-function groveLanSend(message){ try { return !!(window.GroveboundLan && window.GroveboundLan.send(JSON.stringify(message))); } catch(_){ return false; } }
-groveLan.sendPlayer = function(){
-  groveLanSend({type:'player',player:{name:groveCharacterName||'Aventurero',x:P.x,y:P.y,ang:P.ang,anim:Math.floor(P.anim)&1,moving:!P.mount&&P.speed>8&&P.dashT<=0,zone:curZone,appearance:{skin:APPEAR.skin,hair:APPEAR.hair,cloth:APPEAR.cloth,style:APPEAR.style}}});
+/* Grovebound LAN 1.4.3 — salas locales públicas/privadas y varios clientes. */
+const groveLan={connected:false,role:null,remote:null,players:{},address:'',applyingWorld:false,rooms:[],started:false,worldInitialized:false};
+function groveLanStatus(message){const el=$('lanStatus');if(el)el.textContent=message;}
+function groveLanSend(message){try{return !!(window.GroveboundLan&&window.GroveboundLan.send(JSON.stringify(message)));}catch(_){return false;}}
+function groveLanShow(view){['lanHome','lanCreateView','lanJoinView','lanLobbyView'].forEach(id=>$(id).classList.toggle('hidden',id!==view));}
+function groveLanRenderRooms(rooms){
+ const box=$('lanRooms');box.replaceChildren();
+ if(!rooms.length){const p=document.createElement('p');p.className='credits-note';p.textContent='No se encontraron salas. Comprueba que ambos dispositivos estén en la misma red Wi-Fi.';box.appendChild(p);return;}
+ rooms.forEach(room=>{
+  const card=document.createElement('div');card.className='lan-room-card';
+  const title=document.createElement('b');title.textContent=String(room.name||'Mundo Grovebound');
+  const info=document.createElement('p');info.className='credits-note';info.textContent=room.players+'/'+room.maxPlayers+' jugadores · '+(room.private?'Privada':'Pública');
+  card.append(title,info);
+  let pass=null;
+  if(room.private){pass=document.createElement('input');pass.className='player-name-input';pass.inputMode='numeric';pass.maxLength=4;pass.placeholder='Contraseña de 2 a 4 dígitos';pass.setAttribute('aria-label','Contraseña de la sala');card.appendChild(pass);}
+  const b=document.createElement('button');b.className='mb';b.textContent='Unirse';
+  b.addEventListener('click',()=>{
+   const password=pass?pass.value.trim():'';
+   if(room.private&&!/^\\d{2,4}$/.test(password)){groveLanStatus('La contraseña debe tener 2 a 4 dígitos.');return;}
+   const result=window.GroveboundLan.joinRoom(room.ip,password,groveCharacterName||'Aventurero');
+   if(String(result).startsWith('ERROR')){groveLanStatus(String(result));return;}
+   groveLan.role='guest';groveLan.worldInitialized=false;groveLan.address=room.ip;groveLanShow('lanLobbyView');$('lanLobbyTitle').textContent=room.name||'Sala LAN';$('lanHostControls').classList.add('hidden');groveLanStatus('Solicitando acceso a la sala…');
+  });card.appendChild(b);box.appendChild(card);
+ });
+}
+groveLan.sendPlayer=function(){groveLanSend({type:'player',player:{id:groveCharacterName||'Aventurero',name:groveCharacterName||'Aventurero',x:P.x,y:P.y,ang:P.ang,anim:Math.floor(P.anim)&1,moving:!P.mount&&P.speed>8&&P.dashT<=0,zone:curZone,appearance:{skin:APPEAR.skin,hair:APPEAR.hair,cloth:APPEAR.cloth,style:APPEAR.style}}});};
+groveLan.sendWorld=function(){if(!groveLan.connected||groveLan.role!=='host'||typeof snapshot!=='function')return false;return groveLanSend({type:'world',state:snapshot()});};
+groveLan.applyWorld=function(state){
+ if(groveLan.role!=='guest'||groveLan.worldInitialized||!state||typeof state.lvl!=='number'||groveLan.applyingWorld)return;
+ groveLan.applyingWorld=true;
+ try{const own=snapshot();const profile=['name','lvl','P','inv','chest','gold','equip','quickId','sk','slotH','cds','upg','stats','pet','wolf','mount'];const merged=Object.assign({},state);for(const key of profile)if(own[key]!==undefined)merged[key]=own[key];merged.P=Object.assign({},state.P||{},own.P||{});merged.P.x=clamp(num(state.P&&state.P.x,800)+28,24,WW-24);merged.P.y=clamp(num(state.P&&state.P.y,800)+28,24,WH-24);merged.zone=state.zone||'forest';localStorage.setItem(SAVE_KEY('lan-world'),JSON.stringify(merged));loadGame('lan-world');groveLan.worldInitialized=true;}
+ catch(e){groveLanStatus('No se pudo sincronizar el mundo: '+String(e.message||e));}finally{groveLan.applyingWorld=false;}
 };
-groveLan.sendWorld = function(){
-  if(!groveLan.connected || groveLan.role!=='host' || typeof snapshot!=='function') return false;
-  const state=snapshot();
-  return groveLanSend({type:'world',state});
-};
-groveLan.applyWorld = function(state){
-  if(groveLan.role!=='guest' || !state || typeof state.lvl!=='number' || groveLan.applyingWorld) return;
-  groveLan.applyingWorld=true;
-  try {
-    const own=snapshot();
-    const profile=['name','lvl','P','inv','chest','gold','equip','quickId','sk','slotH','cds','upg','stats','pet','wolf','mount'];
-    const merged=Object.assign({},state);
-    for(const key of profile) if(own[key]!==undefined) merged[key]=own[key];
-    merged.P=Object.assign({},state.P||{},own.P||{});
-    merged.P.x=clamp(num(state.P&&state.P.x,800)+28,24,WW-24);
-    merged.P.y=clamp(num(state.P&&state.P.y,800)+28,24,WH-24);
-    merged.zone=state.zone||'forest';
-    localStorage.setItem(SAVE_KEY('lan-world'),JSON.stringify(merged));
-    if(loadGame('lan-world')){
-      groveLanStatus('Mundo del anfitrión sincronizado. Tu personaje e inventario son independientes.');
-      groveLan.sendPlayer();
-    }
-  } catch(e){ groveLanStatus('No se pudo sincronizar el mundo: '+String(e.message||e)); }
-  finally { groveLan.applyingWorld=false; }
-};
-window.GroveLan = {
-  receive(raw){
-    let msg; try { msg=typeof raw==='string'?JSON.parse(raw):raw; } catch(_){ return; }
-    if(msg.type==='connected'){
-      groveLan.connected=true;
-      groveLanStatus('Conectado. Identificando personaje…');
-      groveLan.sendPlayer();
-      if(groveLan.role==='guest') groveLanSend({type:'hello',name:groveCharacterName||'Aventurero'});
-      if(groveLan.role==='host') groveLan.sendWorld();
-      return;
-    }
-    if(msg.type==='disconnected'){ groveLan.connected=false; groveLan.remote=null; groveLanStatus('Conexión cerrada.'); return; }
-    if(msg.type==='hello' && groveLan.role==='host'){ groveLan.sendWorld(); return; }
-    if(msg.type==='world' && groveLan.role==='guest'){ groveLan.applyWorld(msg.state); return; }
-    if(msg.type==='player' && msg.player){
-      groveLan.remote=msg.player;
-      groveLanStatus('Conectado con '+String(msg.player.name||'jugador').slice(0,18)+' · mundo compartido');
-    }
-  }
-};
-$('mLan').addEventListener('click',()=>{$('lanPanel').classList.add('on');});
-$('lanClose').addEventListener('click',()=>{$('lanPanel').classList.remove('on');if(window.GroveboundLan)window.GroveboundLan.disconnect();groveLan.connected=false;groveLan.remote=null;});
-$('lanHost').addEventListener('click',()=>{
-  if(!window.GroveboundLan){groveLanStatus('El modo LAN requiere la APK Android.');return;}
-  const address=window.GroveboundLan.startHost();
-  if(String(address).startsWith('ERROR')){groveLanStatus(String(address));return;}
-  groveLan.role='host';groveLan.address=address;
-  $('lanAddress').textContent='Comparte esta dirección: '+address;
-  groveLanStatus('Mundo abierto en el puerto 47777. Esperando al invitado…');
+window.GroveLan={receive(raw){
+ let msg;try{msg=typeof raw==='string'?JSON.parse(raw):raw;}catch(_){return;}
+ if(msg.type==='connected'){groveLan.connected=true;groveLanStatus('Conectado.');if(groveLan.role==='host')groveLan.sendWorld();return;}
+ if(msg.type==='joined'){groveLan.connected=true;groveLanStatus('Dentro de la sala. Esperando al anfitrión…');groveLan.sendPlayer();groveLanSend({type:'hello',name:groveCharacterName||'Aventurero'});return;}
+ if(msg.type==='rejected'){groveLanStatus(msg.reason||'No se pudo entrar.');if(window.GroveboundLan)window.GroveboundLan.disconnect();return;}
+ if(msg.type==='lobby'){groveLanShow('lanLobbyView');$('lanLobbyTitle').textContent=msg.name||'Sala LAN';$('lanPlayers').textContent='Jugadores: '+msg.players+'/'+msg.maxPlayers+(msg.private?' · Privada':' · Pública');if(groveLan.role==='host')$('lanHostControls').classList.remove('hidden');return;}
+ if(msg.type==='gameStart'){groveLan.started=true;if(groveLan.role==='guest'&&!groveLan.applyingWorld){groveLanStatus('¡El anfitrión ha iniciado la partida!');}else groveLanStatus('Partida iniciada.');return;}
+ if(msg.type==='disconnected'){groveLan.connected=false;groveLan.remote=null;groveLan.players={};groveLanStatus('Conexión cerrada.');return;}
+ if(msg.type==='hello'&&groveLan.role==='host'){groveLan.sendWorld();return;}
+ if(msg.type==='world'&&groveLan.role==='guest'){groveLan.applyWorld(msg.state);return;}
+ if(msg.type==='player'&&msg.player){const id=String(msg.player.id||msg.player.name||'jugador').slice(0,32);groveLan.players[id]=msg.player;groveLan.remote=msg.player;groveLanStatus('Jugadores conectados: '+Object.keys(groveLan.players).length);}
+}};
+$('mLan').addEventListener('click',()=>{$('lanPanel').classList.add('on');groveLanShow('lanHome');});
+$('lanShowCreate').addEventListener('click',()=>groveLanShow('lanCreateView'));
+$('lanShowJoin').addEventListener('click',()=>{groveLanShow('lanJoinView');groveLanScan();});
+$('lanCreateBack').addEventListener('click',()=>groveLanShow('lanHome'));
+$('lanJoinBack').addEventListener('click',()=>groveLanShow('lanHome'));
+async function groveLanScan(){
+ const box=$('lanRooms');box.textContent='Buscando salas en la red local…';
+ if(!window.GroveboundLan){box.textContent='La búsqueda automática requiere la APK Android.';return;}
+ try{const rooms=JSON.parse(window.GroveboundLan.discoverRooms()||'[]');groveLan.rooms=rooms;groveLanRenderRooms(rooms);}catch(e){box.textContent='No se pudo buscar: '+String(e.message||e);}
+}
+$('lanScan').addEventListener('click',groveLanScan);
+$('lanCreate').addEventListener('click',()=>{
+ if(!window.GroveboundLan){groveLanStatus('El modo LAN requiere la APK Android.');return;}
+ const privacy=$('lanPrivacy').value,password=$('lanPassword').value.trim();
+ if(privacy==='private'&&!/^\\d{2,4}$/.test(password)){groveLanStatus('La contraseña privada debe tener 2 a 4 dígitos.');return;}
+ const address=window.GroveboundLan.createRoom(Number($('lanMax').value),privacy==='private'?password:'');
+ if(String(address).startsWith('ERROR')){groveLanStatus(address);return;}
+ groveLan.role='host';groveLan.worldInitialized=true;groveLan.connected=true;groveLan.address=address;groveLanShow('lanLobbyView');$('lanHostControls').classList.remove('hidden');$('lanAddress').textContent='Sala abierta · '+address;groveLanStatus('Esperando jugadores en la red local…');
 });
-$('lanJoin').addEventListener('click',()=>{
-  if(!window.GroveboundLan){groveLanStatus('El modo LAN requiere la APK Android.');return;}
-  const ip=$('lanIp').value.trim().replace(/:47777$/,'');
-  if(!ip){groveLanStatus('Escribe la IP del dispositivo creador.');return;}
-  const result=window.GroveboundLan.joinHost(ip);
-  if(String(result).startsWith('ERROR')){groveLanStatus(String(result));return;}
-  groveLan.role='guest';groveLan.connected=true;groveLanStatus('Conectando a '+ip+':47777…');groveLan.sendPlayer();
+$('lanStart').addEventListener('click',()=>{
+ if(groveLan.role!=='host'||!window.GroveboundLan)return;
+ if(window.GroveboundLan.startGame()){groveLan.started=true;groveLan.sendWorld();groveLanStatus('Partida iniciada.');}
+ else groveLanStatus('Espera a que se una al menos otro jugador antes de iniciar.');
 });
+$('lanLeave').addEventListener('click',()=>{if(window.GroveboundLan)window.GroveboundLan.disconnect();groveLan.connected=false;groveLan.role=null;groveLanShow('lanHome');});
+$('lanClose').addEventListener('click',()=>{$('lanPanel').classList.remove('on');if(window.GroveboundLan)window.GroveboundLan.disconnect();groveLan.connected=false;groveLan.remote=null;groveLan.players={};groveLan.role=null;});
+
+/* Centro de noticias: actualización remota y caché persistente para uso sin conexión. */
+const GROVE_NEWS_URL = 'https://raw.githubusercontent.com/SergioOficial/Grovebound/main/noticias.json';
+const GROVE_NEWS_CACHE = 'grovebound-news-cache-v1';
+function groveNewsSetStatus(message){ const el=$('newsStatus'); if(el) el.textContent=message; }
+function groveNewsRender(items){
+  const list=$('newsList'); if(!list) return;
+  list.replaceChildren();
+  if(!Array.isArray(items) || !items.length){ const empty=document.createElement('p'); empty.className='credits-note'; empty.textContent='No hay noticias guardadas todavía.'; list.appendChild(empty); return; }
+  items.slice(0,60).forEach(item=>{
+    if(!item || typeof item!=='object') return;
+    const article=document.createElement('article'); article.className='news-item';
+    const title=document.createElement('h3'); title.textContent=String(item.title||'Novedad').slice(0,100);
+    const meta=document.createElement('small'); meta.textContent=[item.date,item.category].filter(Boolean).map(v=>String(v).slice(0,40)).join(' · ');
+    const body=document.createElement('p'); body.textContent=String(item.body||item.content||'').slice(0,3000);
+    article.append(title,meta,body); list.appendChild(article);
+  });
+}
+function groveNewsReadCache(){ try{ const parsed=JSON.parse(localStorage.getItem(GROVE_NEWS_CACHE)||'null'); return Array.isArray(parsed)?parsed:[]; }catch(_){ return []; } }
+async function groveNewsLoad(force){
+  const cached=groveNewsReadCache();
+  if(cached.length){ groveNewsRender(cached); groveNewsSetStatus('Noticias guardadas en este dispositivo. Comprobando actualizaciones…'); }
+  else groveNewsSetStatus('Conéctate a Wi-Fi o activa los datos móviles para descargar las noticias.');
+  if(!navigator.onLine){ groveNewsSetStatus(cached.length?'Sin conexión. Mostrando las últimas noticias guardadas.':'Sin conexión y no hay noticias guardadas. Conéctate a Wi-Fi o activa los datos móviles.'); return; }
+  try{
+    const response=await fetch(GROVE_NEWS_URL+(force?'?t='+Date.now():''),{cache:'no-store'});
+    if(!response.ok) throw new Error('HTTP '+response.status);
+    const data=await response.json();
+    const items=Array.isArray(data)?data:(Array.isArray(data.items)?data.items:[]);
+    if(!items.length && !Array.isArray(data) && !Array.isArray(data.items)) throw new Error('Formato de noticias no válido');
+    localStorage.setItem(GROVE_NEWS_CACHE,JSON.stringify(items));
+    groveNewsRender(items);
+    groveNewsSetStatus(items.length?'Noticias actualizadas. Se conservarán para consultarlas sin conexión.':'No hay noticias publicadas.');
+  }catch(error){ groveNewsSetStatus(cached.length?'No se pudo actualizar. Se muestran las noticias guardadas.':'No se pudieron descargar noticias. Comprueba tu conexión a Internet.'); }
+}
+$('mNews').addEventListener('click',()=>{ $('newsPanel').classList.add('on'); groveNewsLoad(false); });
+$('newsClose').addEventListener('click',()=>{$('newsPanel').classList.remove('on');});
+$('newsRefresh').addEventListener('click',()=>groveNewsLoad(true));
 
 })();

@@ -1405,3 +1405,44 @@ html,body{
   #pad{right:7px;bottom:6px;width:174px;gap:5px 4px}
   #moveMode{height:26px;font-size:10px}
 }
+
+
+/* Grovebound 1.4.3 — distribución ergonómica de controles en horizontal */
+@media (orientation:landscape) and (min-width:560px){
+  #controls #pad{
+    position:static;
+    display:contents;
+  }
+  #controls #bQ{position:absolute;top:12px;right:12px;left:auto;bottom:auto}
+  #controls #bH1{position:absolute;top:66px;right:94px;left:auto;bottom:auto}
+  #controls #bH2{position:absolute;top:66px;right:50px;left:auto;bottom:auto}
+  #controls #bH3{position:absolute;top:66px;right:6px;left:auto;bottom:auto}
+  #controls #bInv{position:absolute;right:12px;bottom:76px;left:auto;top:auto}
+  #controls #bD{position:absolute;right:78px;bottom:12px;left:auto;top:auto}
+  #controls #bA{position:absolute;right:12px;bottom:12px;left:auto;top:auto}
+  #controls #directionPad{top:auto;bottom:14px;left:12px}
+  #controls #moveMode{top:12px;left:12px}
+}
+@media (orientation:landscape) and (min-width:560px) and (max-height:430px){
+  #controls #bQ{top:8px;right:8px}
+  #controls #bH1,#controls #bH2,#controls #bH3{top:54px}
+  #controls #bInv{bottom:62px;right:8px}
+  #controls #bD{bottom:8px;right:66px}
+  #controls #bA{bottom:8px;right:8px}
+  #controls #directionPad{bottom:8px;left:8px}
+}
+
+/* Grovebound 1.4.3 — centro de noticias integrado */
+#newsPanel .news-card{width:min(94vw,620px);max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain}
+.news-list{display:flex;flex-direction:column;gap:10px;text-align:left;margin:8px 0 14px}
+.news-item{padding:12px;background:#17271d;border:1px solid #64794d;border-left:4px solid #d7b64b;border-radius:6px}
+.news-item h3{margin:0 0 5px;color:#ffd23f;font-size:16px}
+.news-item small{display:block;color:#b9d8c0;font-size:11px;margin-bottom:7px}
+.news-item p{margin:0;color:#f2f0e4;font-size:13px;line-height:1.5;white-space:pre-wrap}
+#newsPanel .credits-note{line-height:1.45}
+
+/* Salas LAN: tarjetas táctiles y contraseña privada dentro del panel */
+.lan-room-card{display:flex;flex-direction:column;gap:6px;padding:10px;margin:8px 0;background:#17271d;border:1px solid #64794d;border-radius:6px;text-align:left}
+.lan-room-card p{margin:0}
+.lan-room-card .player-name-input{width:100%;box-sizing:border-box;margin:4px 0}
+#lanCreateView select{width:min(100%,280px);padding:10px;border:2px solid #6b805d;border-radius:5px;background:#101a14;color:#fff;font:700 15px var(--font)}
