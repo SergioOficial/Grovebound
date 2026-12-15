@@ -6,6 +6,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.net.wifi.WifiManager;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.*;
@@ -17,6 +18,7 @@ import java.util.concurrent.*;
 public class MainActivity extends Activity {
   private static final int TCP_PORT=47777, UDP_PORT=47778;
   private WebView web;
+  private WifiManager.MulticastLock multicastLock;
   private final ExecutorService net=Executors.newCachedThreadPool();
   private final Set<Client> clients=ConcurrentHashMap.newKeySet();
   private volatile ServerSocket server;
@@ -32,7 +34,10 @@ public class MainActivity extends Activity {
     web=new WebView(this); web.setBackgroundColor(0xFF0B120E);
     WebSettings settings=web.getSettings(); settings.setJavaScriptEnabled(true); settings.setDomStorageEnabled(true); settings.setMediaPlaybackRequiresUserGesture(false);
     web.setWebViewClient(new WebViewClient()); web.addJavascriptInterface(new LanBridge(),"GroveboundLan");
-    setContentView(web); web.loadUrl("file:///android_asset/index.html");
+    setContentView(web);
+    WifiManager wifi=(WifiManager)getApplicationContext().getSystemService(WIFI_SERVICE);
+    if(wifi!=null){multicastLock=wifi.createMulticastLock("grovebound-lan-discovery");multicastLock.setReferenceCounted(false);multicastLock.acquire();}
+    web.loadUrl("file:///android_asset/index.html");
   }
   private void dispatch(String msg){ runOnUiThread(()->{if(web!=null)web.evaluateJavascript("window.GroveLan && window.GroveLan.receive("+JSONObject.quote(msg)+")",null);}); }
   private String localAddress(){
@@ -119,6 +124,6 @@ public class MainActivity extends Activity {
     void read(){try{BufferedReader in=new BufferedReader(new InputStreamReader(socket.getInputStream(),StandardCharsets.UTF_8));String l;while((l=in.readLine())!=null&&l.length()<250000)dispatch(l);}catch(Exception ignored){}finally{close();dispatch("{\"type\":\"disconnected\"}");}}
     void close(){try{socket.close();}catch(Exception ignored){}}
   }
-  @Override protected void onDestroy(){closeRoom();if(activeClient!=null)activeClient.close();net.shutdownNow();web=null;super.onDestroy();}
+  @Override protected void onDestroy(){closeRoom();if(activeClient!=null)activeClient.close();net.shutdownNow();if(multicastLock!=null&&multicastLock.isHeld())multicastLock.release();web=null;super.onDestroy();}
   @Override public void onBackPressed(){if(web!=null)web.evaluateJavascript("window.GroveboundHandleBack && window.GroveboundHandleBack()",null);else super.onBackPressed();}
 }
