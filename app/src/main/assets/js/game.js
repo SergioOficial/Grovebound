@@ -3443,18 +3443,15 @@ function drawSpider(b) {
     const angle = ((Number.isFinite(b.face) ? b.face : 0) + TAU) % TAU;
     const direction = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
     const moving = (b.state === 'chase' && !P.dead && Math.hypot(P.x - b.x, P.y - b.y) > 22) || b.state === 'leap';
-    // La hoja está organizada por filas direccionales y columnas de animación.
-    // Las filas 0–7 contienen las ocho direcciones; las 8–15 son una segunda
-    // copia del mismo ciclo y no deben confundirse con fotogramas.
-    const frame = moving ? Math.floor((Number(b.anim) || 0) * 5) % spiderGrid.columns : 0;
-    const directionRow = direction % 8;
+    // Ocho columnas direccionales y dieciséis filas de animación.
+    const frame = moving ? Math.floor((Number(b.anim) || 0) * 5) % spiderGrid.rows : 0;
     const cellW = spiderGrid.fw, cellH = spiderGrid.fh;
     const ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
     const scale = el ? 1.02 : 0.92;
     const dw = Math.round(cellW * scale), dh = Math.round(cellH * scale);
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(sheet, frame * cellW, directionRow * cellH, cellW, cellH,
+    ctx.drawImage(sheet, direction * cellW, frame * cellH, cellW, cellH,
       ox - Math.round(dw / 2), oy - dh + 5, dw, dh);
     ctx.restore();
     if (b.flash > 0) {
