@@ -6664,7 +6664,7 @@ function groveLanRenderRooms(rooms){
   const b=document.createElement('button');b.className='mb';b.textContent='Unirse';
   b.addEventListener('click',()=>{
    const password=pass?pass.value.trim():'';
-   if(room.private&&!/^\\d{2,4}$/.test(password)){groveLanStatus('La contraseña debe tener 2 a 4 dígitos.');return;}
+   if(room.private&&!/^\d{2,4}$/.test(password)){groveLanStatus('La contraseña debe tener 2 a 4 dígitos.');return;}
    const result=window.GroveboundLan.joinRoom(room.ip,password,groveCharacterName||'Aventurero');
    if(String(result).startsWith('ERROR')){groveLanStatus(String(result));return;}
    groveLan.role='guest';groveLan.worldInitialized=false;groveLan.address=room.ip;groveLanShow('lanLobbyView');$('lanLobbyTitle').textContent=room.name||'Sala LAN';$('lanHostControls').classList.add('hidden');groveLanStatus('Solicitando acceso a la sala…');
@@ -6684,7 +6684,7 @@ window.GroveLan={receive(raw){
  if(msg.type==='connected'){groveLan.connected=true;groveLanStatus('Conectado.');if(groveLan.role==='host')groveLan.sendWorld();return;}
  if(msg.type==='joined'){groveLan.connected=true;groveLanStatus('Dentro de la sala. Esperando al anfitrión…');groveLan.sendPlayer();groveLanSend({type:'hello',name:groveCharacterName||'Aventurero'});return;}
  if(msg.type==='rejected'){groveLanStatus(msg.reason||'No se pudo entrar.');if(window.GroveboundLan)window.GroveboundLan.disconnect();return;}
- if(msg.type==='lobby'){groveLanShow('lanLobbyView');$('lanLobbyTitle').textContent=msg.name||'Sala LAN';$('lanPlayers').textContent='Jugadores: '+msg.players+'/'+msg.maxPlayers+(msg.private?' · Privada':' · Pública');if(groveLan.role==='host')$('lanHostControls').classList.remove('hidden');return;}
+ if(msg.type==='lobby'){groveLanShow('lanLobbyView');$('lanLobbyTitle').textContent=msg.name||'Sala LAN';$('lanPlayers').textContent='Jugadores: '+msg.players+'/'+msg.maxPlayers+(msg.private?' · Privada':' · Pública');const roster=$('lanRoster');if(roster)roster.textContent='En la sala: '+(Array.isArray(msg.playerNames)?msg.playerNames.join(' · '):'actualizando…');if(groveLan.role==='host')$('lanHostControls').classList.remove('hidden');return;}
  if(msg.type==='gameStart'){groveLan.started=true;if(groveLan.role==='guest'&&!groveLan.applyingWorld){groveLanStatus('¡El anfitrión ha iniciado la partida!');}else groveLanStatus('Partida iniciada.');return;}
  if(msg.type==='disconnected'){groveLan.connected=false;groveLan.remote=null;groveLan.players={};groveLanStatus('Conexión cerrada.');return;}
  if(msg.type==='hello'&&groveLan.role==='host'){groveLan.sendWorld();return;}
@@ -6705,8 +6705,8 @@ $('lanScan').addEventListener('click',groveLanScan);
 $('lanCreate').addEventListener('click',()=>{
  if(!window.GroveboundLan){groveLanStatus('El modo LAN requiere la APK Android.');return;}
  const privacy=$('lanPrivacy').value,password=$('lanPassword').value.trim();
- if(privacy==='private'&&!/^\\d{2,4}$/.test(password)){groveLanStatus('La contraseña privada debe tener 2 a 4 dígitos.');return;}
- const address=window.GroveboundLan.createRoom(Number($('lanMax').value),privacy==='private'?password:'');
+ if(privacy==='private'&&!/^\d{2,4}$/.test(password)){groveLanStatus('La contraseña privada debe tener 2 a 4 dígitos.');return;}
+ const address=window.GroveboundLan.createRoom(Number($('lanMax').value),privacy==='private'?password:'',groveCharacterName||'Anfitrión');
  if(String(address).startsWith('ERROR')){groveLanStatus(address);return;}
  groveLan.role='host';groveLan.worldInitialized=true;groveLan.connected=true;groveLan.address=address;groveLanShow('lanLobbyView');$('lanHostControls').classList.remove('hidden');$('lanAddress').textContent='Sala abierta · '+address;groveLanStatus('Esperando jugadores en la red local…');
 });
