@@ -4524,6 +4524,7 @@ function openInventory() {
 }
 function closeInv() { fishPick = false; if (ritualPick) { ritualPick = false; ritualFail('Debes sacrificar algo valioso'); } $('inv').classList.remove('on'); paused = false; last = performance.now(); }
 $('invClose').addEventListener('click', closeInv);
+$('invX').addEventListener('click', closeInv);
 
 /* =====================================================================
    Guardado y carga (localStorage)
