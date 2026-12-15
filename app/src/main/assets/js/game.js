@@ -4452,7 +4452,7 @@ function openChest() {
   chestOpened = true; sfx('chest'); paused = true; clearJoy(); heldA = false; $('chMsg').textContent = '';
   renderChest(); $('chest').classList.add('on');
 }
-function closeChest() { sfx('chest'); $('chest').classList.remove('on'); paused = false; last = performance.now(); }
+function closeChest() { sfx('chest'); $('chest').classList.remove('on'); paused = false; last = performance.now(); if (typeof groveLan !== 'undefined' && groveLan.connected && groveLan.role === 'guest') groveLan.sendSharedChest(); }
 $('chClose').addEventListener('click', closeChest);
 
 /* -- Mapa (ubicación actual) -- */
@@ -6673,10 +6673,11 @@ function groveLanRenderRooms(rooms){
 }
 groveLan.sendPlayer=function(){groveLanSend({type:'player',player:{id:groveCharacterName||'Aventurero',name:groveCharacterName||'Aventurero',x:P.x,y:P.y,ang:P.ang,anim:Math.floor(P.anim)&1,moving:!P.mount&&P.speed>8&&P.dashT<=0,zone:curZone,appearance:{skin:APPEAR.skin,hair:APPEAR.hair,cloth:APPEAR.cloth,style:APPEAR.style}}});};
 groveLan.sendWorld=function(){if(!groveLan.connected||groveLan.role!=='host'||typeof snapshot!=='function')return false;return groveLanSend({type:'world',state:snapshot()});};
+groveLan.sendSharedChest=function(){return groveLan.connected&&groveLan.role==='guest'&&groveLanSend({type:'sharedChest',chest:chestInv.map(s=>s?{id:s.id,n:s.n,dur:s.dur}:null)});};
 groveLan.applyWorld=function(state){
  if(groveLan.role!=='guest'||groveLan.worldInitialized||!state||typeof state.lvl!=='number'||groveLan.applyingWorld)return;
  groveLan.applyingWorld=true;
- try{const own=snapshot();const profile=['name','lvl','P','inv','chest','gold','equip','quickId','sk','slotH','cds','upg','stats','pet','wolf','mount'];const merged=Object.assign({},state);for(const key of profile)if(own[key]!==undefined)merged[key]=own[key];merged.P=Object.assign({},state.P||{},own.P||{});merged.P.x=clamp(num(state.P&&state.P.x,800)+28,24,WW-24);merged.P.y=clamp(num(state.P&&state.P.y,800)+28,24,WH-24);merged.zone=state.zone||'forest';localStorage.setItem(SAVE_KEY('lan-world'),JSON.stringify(merged));loadGame('lan-world');groveLan.worldInitialized=true;}
+ try{const own=snapshot();const profile=['name','lvl','P','inv','gold','equip','quickId','sk','slotH','cds','upg','stats','pet','wolf','mount'];const merged=Object.assign({},state);for(const key of profile)if(own[key]!==undefined)merged[key]=own[key];merged.P=Object.assign({},state.P||{},own.P||{});merged.P.x=clamp(num(state.P&&state.P.x,800)+28,24,WW-24);merged.P.y=clamp(num(state.P&&state.P.y,800)+28,24,WH-24);merged.zone=state.zone||'forest';localStorage.setItem(SAVE_KEY('lan-world'),JSON.stringify(merged));loadGame('lan-world');groveLan.worldInitialized=true;}
  catch(e){groveLanStatus('No se pudo sincronizar el mundo: '+String(e.message||e));}finally{groveLan.applyingWorld=false;}
 };
 window.GroveLan={receive(raw){
@@ -6689,6 +6690,7 @@ window.GroveLan={receive(raw){
  if(msg.type==='disconnected'){groveLan.connected=false;groveLan.remote=null;groveLan.players={};groveLanStatus('Conexión cerrada.');return;}
  if(msg.type==='hello'&&groveLan.role==='host'){groveLan.sendWorld();return;}
  if(msg.type==='world'&&groveLan.role==='guest'){groveLan.applyWorld(msg.state);return;}
+ if(msg.type==='sharedChest'&&groveLan.role==='host'&&Array.isArray(msg.chest)){chestInv.fill(null);msg.chest.slice(0,10).forEach((item,i)=>{if(item&&ITEMS[item.id]&&Number.isFinite(Number(item.n))&&Number(item.n)>0){const slot={id:item.id,n:Math.floor(Number(item.n))};if(ITEMS[item.id].dur)slot.dur=clamp(Math.floor(num(item.dur,ITEMS[item.id].dur)),1,ITEMS[item.id].dur);chestInv[i]=slot;}});groveLan.sendWorld();return;}
  if(msg.type==='player'&&msg.player){const id=String(msg.player.id||msg.player.name||'jugador').slice(0,32);groveLan.players[id]=msg.player;groveLan.remote=msg.player;groveLanStatus('Jugadores conectados: '+Object.keys(groveLan.players).length);}
 }};
 $('mLan').addEventListener('click',()=>{$('lanPanel').classList.add('on');groveLanShow('lanHome');});
