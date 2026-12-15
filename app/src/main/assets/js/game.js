@@ -75,8 +75,25 @@ cv.width = V * RENDER_SCALE;
 cv.height = V * RENDER_SCALE;
 cv.style.imageRendering = 'auto';
 let ctx = cv.getContext('2d', { alpha: false });
-const spiderSheet = new Image();
-spiderSheet.src = 'pixor-library-spider-selout-48px-8-sides%20(1).png';
+const SPRITE_BASE = 'assets/sprites/';
+const spriteSheets = { boar:new Image(), crab:new Image(), crow:new Image(), golem:new Image(), spider:new Image() };
+spriteSheets.boar.src = SPRITE_BASE + 'boar-8-directions.png';
+spriteSheets.crab.src = SPRITE_BASE + 'crab-8-directions.png';
+spriteSheets.crow.src = SPRITE_BASE + 'crow-8-directions.png';
+spriteSheets.golem.src = SPRITE_BASE + 'golem-stone-8-directions.png';
+spriteSheets.spider.src = SPRITE_BASE + 'spider-8-directions.png';
+const spiderSheet = spriteSheets.spider;
+function drawPixorSheet(img, b, width, height) {
+  if (!img || !img.complete || !img.naturalWidth || img.naturalWidth < 8 || img.naturalHeight < 16) return false;
+  const fw = img.naturalWidth / 8, fh = img.naturalHeight / 16;
+  const angle = Number.isFinite(b.face) ? b.face : 0;
+  const dir = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
+  const moving = b.walking !== false && (b.speed > 1 || b.moving || b.state === 'walk' || b.state === 'charge');
+  const frame = ((Math.floor((Number(b.anim) || 0) * (moving ? 8 : 3)) % 16) + 16) % 16;
+  ctx.save(); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, dir * fw, frame * fh, fw, fh, Math.round(b.x - width / 2), Math.round(b.y - height), width, height);
+  ctx.restore(); return true;
+}
 
 const mainCtx = ctx;
 ctx.imageSmoothingEnabled = true;
@@ -2571,6 +2588,7 @@ function drawBat(b) {
   rect(ox - 2, oy - 3, 1, 1, eye); rect(ox + 1, oy - 3, 1, 1, eye); rect(ox - 1, oy, 2, 1, '#ffffff');
 }
 function drawGolem(b) {
+  if (drawPixorSheet(spriteSheets.golem, b, 30, 32)) return;
   const ox = Math.round(b.x), oy = Math.round(b.y), up = b.state === 'windup', st = Math.floor(b.anim) & 1;
   const G1 = '#7d8590', G2 = '#6b727c', G3 = '#5d646e', GH = '#8a929c';
   rect(ox - 7, oy - 6 + (st ? 0 : 1), 5, 6 - (st ? 0 : 1), G3); rect(ox + 2, oy - 6 + (st ? 1 : 0), 5, 6 - (st ? 1 : 0), G3);
@@ -3622,6 +3640,7 @@ function drawPlayer(x, y, ang, fr, moving, sheathed) {
 }
 
 function drawBoar(b) {
+  if ((!b.type || b.type === 'boar') && drawPixorSheet(spriteSheets.boar, b, 28, 24)) return;
   if (b.type === 'bat') return drawBat(b);
   if (b.type === 'golem') return drawGolem(b);
   if (b.type === 'spider' || b.type === 'elite') return drawSpider(b);
@@ -5055,7 +5074,7 @@ function drawPetSprite(type, x, y, m, t, mv) {
   switch (type) {
     case 'dog': r(-4, -5, 7, 3, '#b57a3e'); r(-3, -3, 5, 1, '#d9a56a'); r(3, -7, 4, 4, '#b57a3e'); r(3, -8, 2, 2, '#7a4a21'); r(6, -5, 2, 2, '#d9a56a'); r(7, -5, 1, 1, '#2a1a14'); r(5, -6, 1, 1, '#2a1a14'); r(-5, -6 - f, 2, 1, '#b57a3e'); r(-3, -2, 1, 2 - f + 0, '#7a4a21'); r(-1, -2, 1, 1 + f, '#7a4a21'); r(1, -2, 1, 2 - f, '#7a4a21'); r(2, -2, 1, 1 + f, '#7a4a21'); break;
     case 'cat': r(-4, -5, 6, 3, '#e0903a'); r(-3, -5, 1, 3, '#a8601a'); r(2, -7, 4, 3, '#e0903a'); r(2, -9, 1, 2, '#e0903a'); r(5, -9, 1, 2, '#e0903a'); r(5, -6, 1, 1, '#2a1a14'); r(-6, -8 + f, 2, 5, '#e0903a'); r(-3, -2, 1, 2 - f, '#a8601a'); r(0, -2, 1, 1 + f, '#a8601a'); r(1, -2, 1, 2 - f, '#a8601a'); break;
-    case 'crow': r(-3, -5, 6, 3, '#1f1f2a'); r(3, -6, 3, 3, '#1f1f2a'); r(6, -5, 2, 1, '#e0b040'); r(4, -5, 1, 1, '#ffffff'); r(-6, -4, 3, 1, '#2a2a38'); if (f) r(-3, -9, 5, 3, '#2a2a38'); else r(-3, -3, 5, 3, '#2a2a38'); break;
+    case 'crow': if (drawPixorSheet(spriteSheets.crow, {x:ox,y:oy,face:m<0?Math.PI:0,anim:t,moving:mv}, 20, 22)) break; r(-3, -5, 6, 3, '#1f1f2a'); r(3, -6, 3, 3, '#1f1f2a'); r(6, -5, 2, 1, '#e0b040'); r(4, -5, 1, 1, '#ffffff'); r(-6, -4, 3, 1, '#2a2a38'); if (f) r(-3, -9, 5, 3, '#2a2a38'); else r(-3, -3, 5, 3, '#2a2a38'); break;
     case 'golem': r(-3, -8, 7, 7, '#26212a'); r(-4, -7, 1, 4, '#3d363f'); r(4, -7, 1, 4, '#3d363f'); r(-2, -9, 5, 2, '#3d363f'); r(1, -6, 2, 1, '#ff7a1a'); r(-1, -4, 1, 2, '#c2410f'); r(-3, -1, 2, 1 + f, '#16121a'); r(1, -1, 2, 2 - f, '#16121a'); break;
     case 'slimeg': { const s = Math.round(Math.sin(t * 6) * (mv ? 1 : .6)); r(-4, -4 - s, 8, 4 + s, '#4fcf4f'); r(-3, -6 - s, 6, 2, '#4fcf4f'); r(-2, -5 - s, 1, 1, '#c9ffb0'); r(-2, -3, 1, 1, '#0a2a0a'); r(1, -3, 1, 1, '#0a2a0a'); r(-4, -1, 8, 1, '#2f8a2a'); break; }
     case 'slimek': { const s = Math.round(Math.sin(t * 6) * (mv ? 1 : .6)); r(-4, -4 - s, 8, 4 + s, '#3a2a55'); r(-3, -6 - s, 6, 2, '#3a2a55'); r(-2, -5 - s, 1, 1, '#9a8ac0'); r(-2, -3, 1, 1, '#ff4a6a'); r(1, -3, 1, 1, '#ff4a6a'); r(-4, -1, 8, 1, '#241838'); break; }
@@ -5529,6 +5548,7 @@ function updateCrab(b, dt) {
   b.face = Math.cos(b.dir || 0) >= 0 ? 0 : Math.PI;
 }
 function drawCrab(b) {
+  if (drawPixorSheet(spriteSheets.crab, b, 24, 24)) return;
   const ox = Math.round(b.x), oy = Math.round(b.y), f = Math.floor(b.anim) & 1;
   rect(ox - 4, oy - 3, 8, 4, '#d6452a'); rect(ox - 3, oy - 4, 6, 1, '#ef6a4a'); rect(ox - 2, oy - 6, 1, 2, '#d6452a'); rect(ox + 1, oy - 6, 1, 2, '#d6452a'); rect(ox - 2, oy - 7, 1, 1, '#101018'); rect(ox + 1, oy - 7, 1, 1, '#101018');
   rect(ox - 7, oy - 4 - f, 3, 2, '#ef6a4a'); rect(ox + 4, oy - 4 - (1 - f), 3, 2, '#ef6a4a');
