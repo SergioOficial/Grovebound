@@ -6424,7 +6424,7 @@ $('lanHost').addEventListener('click',()=>{
 });
 $('lanJoin').addEventListener('click',()=>{
   if(!window.GroveboundLan){groveLanStatus('El modo LAN requiere la APK Android.');return;}
-  const ip=$('lanIp').value.trim();
+  const ip=$('lanIp').value.trim().replace(/:47777$/,'');
   if(!ip){groveLanStatus('Escribe la IP del dispositivo creador.');return;}
   const result=window.GroveboundLan.joinHost(ip);
   if(String(result).startsWith('ERROR')){groveLanStatus(String(result));return;}
