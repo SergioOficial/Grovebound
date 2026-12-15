@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
     try (BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))) {
       String line;
       while ((line = reader.readLine()) != null) {
-        if (line.length() <= 12000) dispatch(line);
+        if (line.length() <= 250000) dispatch(line);
       }
     } catch (Exception ignored) {
     } finally {
@@ -127,7 +127,7 @@ public class MainActivity extends Activity {
 
     @JavascriptInterface public boolean send(String message) {
       try {
-        if (message == null || message.length() > 12000 || writer == null) return false;
+        if (message == null || message.length() > 250000 || writer == null) return false;
         synchronized (writeLock) { writer.write(message); writer.newLine(); writer.flush(); }
         return true;
       } catch (Exception e) { return false; }
