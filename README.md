@@ -15,10 +15,11 @@
 - Nombre de personaje editable y conservado en las partidas guardadas.
 - APK Android en pantalla completa.
 - Multijugador LAN experimental para dos dispositivos en la misma red Wi-Fi, puerto **47777**.
+- El nombre del personaje se muestra sobre el avatar y se conserva en la partida.
 - En LAN se muestra el personaje remoto con su nombre, apariencia y movimiento sincronizados.
 
 ## Pendiente del modo LAN
-La sincronización completa del mundo del creador, inventarios, botín, objetos soltados/recogidos y persistencia compartida todavía necesita integración y pruebas. Por ahora, el LAN sincroniza la presencia y el movimiento de los personajes; no se debe confundir con una cooperativa completa.
+El modo LAN es experimental. La sincronización completa del mundo del creador, inventarios, botín, objetos soltados/recogidos, acciones de interacción y persistencia compartida todavía necesita integración y pruebas. Por ahora, el transporte local por el puerto 47777 y la representación del movimiento/ apariencia de ambos personajes están implementados; no se debe confundir con una cooperativa completa.
 
 ## Mapas
 Los mapas actuales son generados por el motor Canvas desde JavaScript. Para separar bosque, cabaña, casa, aldea, cuevas y otras zonas sin duplicar el motor ni romper el guardado compartido, la siguiente separación técnica será en módulos de mapa dentro de `js/maps/`. Los archivos HTML independientes que se incorporen después se integrarán como pantallas/escenas según su contenido.
