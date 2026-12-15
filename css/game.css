@@ -621,3 +621,66 @@ html,body{
   .credits-panel { overflow-y:auto; }
   .credits-card { max-height:calc(100dvh - 24px); }
 }
+
+
+/* Grovebound 1.2.4: salida siempre visible y paneles adaptables */
+#cv { image-rendering:auto; image-rendering:crisp-edges; }
+#inv .invCard {
+  width:min(94vw,560px);
+  max-height:calc(100dvh - 16px);
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+#inv .tabs { flex:none; }
+#invBody {
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#invDetail {
+  flex:none;
+  max-height:22dvh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+#invClose {
+  position:sticky;
+  bottom:0;
+  z-index:3;
+  flex:none;
+  width:100%;
+  min-height:46px;
+  margin-top:6px;
+  box-shadow:0 -5px 12px rgba(0,0,0,.22),0 4px 0 #a07d12;
+}
+.credits-panel {
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:8px;
+}
+.credits-card {
+  width:min(94vw,560px);
+  max-height:calc(100dvh - 16px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:clamp(12px,3vw,22px);
+}
+#creditsBack {
+  position:sticky;
+  bottom:0;
+  z-index:3;
+  width:100%;
+  min-height:44px;
+  margin-top:8px;
+  box-shadow:0 -5px 12px rgba(0,0,0,.25);
+}
+@media (orientation:landscape) {
+  #inv .invCard { width:min(78vw,700px); }
+  #invBody { max-height:calc(100dvh - 150px); }
+  #invDetail { max-height:18dvh; }
+  .credits-card { width:min(88vw,680px); }
+}
