@@ -1,14 +1,14 @@
 # Grovebound
 
-**v1.4.3** · Aventura de supervivencia y exploración pixel-art para navegador y Android.
+**v1.4.5** · Aventura de supervivencia y exploración pixel-art para navegador y Android.
 
 ## Descargar para Android
 
-[**Descargar Grovebound 1.4.3 (APK)**](https://github.com/SergioOficial/Grovebound/releases/latest/download/grovebound.apk)
+[**Descargar Grovebound 1.4.5 (APK)**](https://github.com/SergioOficial/Grovebound/releases/latest/download/grovebound.apk)
 
 La APK firmada también se publica como artefacto de GitHub Actions cuando termina correctamente la compilación de la rama principal.
 
-## Novedades de la versión 1.4.3
+## Novedades de la versión 1.4.5
 
 - Orientación adaptable al giro del dispositivo y modo horizontal a pantalla completa.
 - Controles táctiles alternativos: joystick o cruceta de seis direcciones.
@@ -19,7 +19,7 @@ La APK firmada también se publica como artefacto de GitHub Actions cuando termi
 - Salas LAN públicas y privadas, descubrimiento automático por Wi-Fi y lobby para 2–8 jugadores.
 - Sincronización de posiciones y del estado inicial del mundo desde el anfitrión.
 - Sincronización del contenido del cofre compartido entre los participantes.
-- Animaciones y hojas de sprites direccionales para criaturas, incluidas arañas y araña jefe.
+- Restauración de las texturas clásicas Pixor de jabalíes, arañas, cangrejos, cuervos y gólems.
 
 ## Estado del multijugador LAN
 

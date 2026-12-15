@@ -58,17 +58,18 @@ jobs:
           name: grovebound-apk
           path: app/build/outputs/apk/release/grovebound.apk
           if-no-files-found: error
-      - name: Publish Grovebound 1.4.4 release
+      - name: Publish Grovebound 1.4.5 release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.4
+          tag_name: v1.4.5
           target_commitish: main
-          name: Grovebound 1.4.4
+          name: Grovebound 1.4.5
           body: |
-            Grovebound 1.4.4
+            Grovebound 1.4.5
 
             Novedades:
+            - Restauración de las texturas clásicas Pixor de jabalí, araña, cangrejo, cuervo y gólem; se retiran del renderizado las variantes direccionales recientes y la araña roja nueva.
             - Pantallas LAN independientes: Crear abre la configuración de sala y Unirse abre la búsqueda de partidas.
             - Navegación de regreso desde Crear y Unirse, con diseño adaptado a móvil y horizontal.
             - Salas LAN públicas y privadas, con contraseña numérica de 2 a 4 dígitos.
