@@ -6377,7 +6377,7 @@ function frame(now) {
   }
   if (wasPaused && !paused) { mountLock = .45; unpausedAt = performance.now(); atkBuf = 0; dashBuf = 0; heldA = false; } wasPaused = paused;
   stepFx(dtR); render(); updateHUD(dtR);
-  if (groveLan.connected && now - groveLan.lastSent > 100) { groveLan.lastSent = now; groveLan.sendPlayer(); }
+  if (groveLan.connected && now - groveLan.lastSent > 100) { groveLan.lastSent = now; groveLan.sendPlayer(); }\n  if (groveLan.connected && groveLan.role === 'host' && now - groveLan.lastWorldSent > 1800) { groveLan.lastWorldSent = now; groveLan.sendWorld(); }
   requestAnimationFrame(frame);
 }
 resetGame(); showMenu();
@@ -6398,19 +6398,56 @@ if (nameField) {
 $('mCredits').addEventListener('click', () => $('creditsPanel').classList.add('on'));
 $('creditsBack').addEventListener('click', () => $('creditsPanel').classList.remove('on'));
 
-/* Grovebound LAN beta — presencia y movimiento local por Wi-Fi */
-const groveLan = { connected:false, role:null, remote:null, lastSent:0, address:'' };
+/* Grovebound LAN — mundo del anfitrión y perfiles separados */
+const groveLan = { connected:false, role:null, remote:null, lastSent:0, lastWorldSent:0, address:'', applyingWorld:false };
 function groveLanStatus(message){ const el=$('lanStatus'); if(el) el.textContent=message; }
 function groveLanSend(message){ try { return !!(window.GroveboundLan && window.GroveboundLan.send(JSON.stringify(message))); } catch(_){ return false; } }
 groveLan.sendPlayer = function(){
   groveLanSend({type:'player',player:{name:groveCharacterName||'Aventurero',x:P.x,y:P.y,ang:P.ang,anim:Math.floor(P.anim)&1,moving:!P.mount&&P.speed>8&&P.dashT<=0,zone:curZone,appearance:{skin:APPEAR.skin,hair:APPEAR.hair,cloth:APPEAR.cloth,style:APPEAR.style}}});
 };
+groveLan.sendWorld = function(){
+  if(!groveLan.connected || groveLan.role!=='host' || typeof snapshot!=='function') return false;
+  const state=snapshot();
+  return groveLanSend({type:'world',state});
+};
+groveLan.applyWorld = function(state){
+  if(groveLan.role!=='guest' || !state || typeof state.lvl!=='number' || groveLan.applyingWorld) return;
+  groveLan.applyingWorld=true;
+  try {
+    const own=snapshot();
+    const profile=['name','lvl','P','inv','chest','gold','equip','quickId','sk','slotH','cds','upg','stats','pet','wolf','mount'];
+    const merged=Object.assign({},state);
+    for(const key of profile) if(own[key]!==undefined) merged[key]=own[key];
+    merged.P=Object.assign({},state.P||{},own.P||{});
+    merged.P.x=clamp(num(state.P&&state.P.x,800)+28,24,WW-24);
+    merged.P.y=clamp(num(state.P&&state.P.y,800)+28,24,WH-24);
+    merged.zone=state.zone||'forest';
+    localStorage.setItem(SAVE_KEY('lan-world'),JSON.stringify(merged));
+    if(loadGame('lan-world')){
+      groveLanStatus('Mundo del anfitrión sincronizado. Tu personaje e inventario son independientes.');
+      groveLan.sendPlayer();
+    }
+  } catch(e){ groveLanStatus('No se pudo sincronizar el mundo: '+String(e.message||e)); }
+  finally { groveLan.applyingWorld=false; }
+};
 window.GroveLan = {
   receive(raw){
     let msg; try { msg=typeof raw==='string'?JSON.parse(raw):raw; } catch(_){ return; }
-    if(msg.type==='connected'){ groveLan.connected=true; groveLanStatus('Conectado. Sincronizando personajes…'); groveLan.sendPlayer(); return; }
+    if(msg.type==='connected'){
+      groveLan.connected=true;
+      groveLanStatus('Conectado. Identificando personaje…');
+      groveLan.sendPlayer();
+      if(groveLan.role==='guest') groveLanSend({type:'hello',name:groveCharacterName||'Aventurero'});
+      if(groveLan.role==='host') groveLan.sendWorld();
+      return;
+    }
     if(msg.type==='disconnected'){ groveLan.connected=false; groveLan.remote=null; groveLanStatus('Conexión cerrada.'); return; }
-    if(msg.type==='player' && msg.player){ groveLan.remote=msg.player; groveLanStatus('Conectado con '+String(msg.player.name||'jugador').slice(0,18)); }
+    if(msg.type==='hello' && groveLan.role==='host'){ groveLan.sendWorld(); return; }
+    if(msg.type==='world' && groveLan.role==='guest'){ groveLan.applyWorld(msg.state); return; }
+    if(msg.type==='player' && msg.player){
+      groveLan.remote=msg.player;
+      groveLanStatus('Conectado con '+String(msg.player.name||'jugador').slice(0,18)+' · mundo compartido');
+    }
   }
 };
 $('mLan').addEventListener('click',()=>{$('lanPanel').classList.add('on');});
