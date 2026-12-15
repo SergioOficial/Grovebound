@@ -6715,4 +6715,43 @@ $('lanJoin').addEventListener('click',()=>{
   groveLan.role='guest';groveLan.connected=true;groveLanStatus('Conectando a '+ip+':47777…');groveLan.sendPlayer();
 });
 
+
+/* Centro de noticias: actualización remota y caché persistente para uso sin conexión. */
+const GROVE_NEWS_URL = 'https://raw.githubusercontent.com/SergioOficial/Grovebound/main/noticias.json';
+const GROVE_NEWS_CACHE = 'grovebound-news-cache-v1';
+function groveNewsSetStatus(message){ const el=$('newsStatus'); if(el) el.textContent=message; }
+function groveNewsRender(items){
+  const list=$('newsList'); if(!list) return;
+  list.replaceChildren();
+  if(!Array.isArray(items) || !items.length){ const empty=document.createElement('p'); empty.className='credits-note'; empty.textContent='No hay noticias guardadas todavía.'; list.appendChild(empty); return; }
+  items.slice(0,60).forEach(item=>{
+    if(!item || typeof item!=='object') return;
+    const article=document.createElement('article'); article.className='news-item';
+    const title=document.createElement('h3'); title.textContent=String(item.title||'Novedad').slice(0,100);
+    const meta=document.createElement('small'); meta.textContent=[item.date,item.category].filter(Boolean).map(v=>String(v).slice(0,40)).join(' · ');
+    const body=document.createElement('p'); body.textContent=String(item.body||item.content||'').slice(0,3000);
+    article.append(title,meta,body); list.appendChild(article);
+  });
+}
+function groveNewsReadCache(){ try{ const parsed=JSON.parse(localStorage.getItem(GROVE_NEWS_CACHE)||'null'); return Array.isArray(parsed)?parsed:[]; }catch(_){ return []; } }
+async function groveNewsLoad(force){
+  const cached=groveNewsReadCache();
+  if(cached.length){ groveNewsRender(cached); groveNewsSetStatus('Noticias guardadas en este dispositivo. Comprobando actualizaciones…'); }
+  else groveNewsSetStatus('Conéctate a Wi-Fi o activa los datos móviles para descargar las noticias.');
+  if(!navigator.onLine){ groveNewsSetStatus(cached.length?'Sin conexión. Mostrando las últimas noticias guardadas.':'Sin conexión y no hay noticias guardadas. Conéctate a Wi-Fi o activa los datos móviles.'); return; }
+  try{
+    const response=await fetch(GROVE_NEWS_URL+(force?'?t='+Date.now():''),{cache:'no-store'});
+    if(!response.ok) throw new Error('HTTP '+response.status);
+    const data=await response.json();
+    const items=Array.isArray(data)?data:(Array.isArray(data.items)?data.items:[]);
+    if(!items.length && !Array.isArray(data) && !Array.isArray(data.items)) throw new Error('Formato de noticias no válido');
+    localStorage.setItem(GROVE_NEWS_CACHE,JSON.stringify(items));
+    groveNewsRender(items);
+    groveNewsSetStatus(items.length?'Noticias actualizadas. Se conservarán para consultarlas sin conexión.':'No hay noticias publicadas.');
+  }catch(error){ groveNewsSetStatus(cached.length?'No se pudo actualizar. Se muestran las noticias guardadas.':'No se pudieron descargar noticias. Comprueba tu conexión a Internet.'); }
+}
+$('mNews').addEventListener('click',()=>{ $('newsPanel').classList.add('on'); groveNewsLoad(false); });
+$('newsClose').addEventListener('click',()=>{$('newsPanel').classList.remove('on');});
+$('newsRefresh').addEventListener('click',()=>groveNewsLoad(true));
+
 })();
