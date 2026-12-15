@@ -75,54 +75,16 @@ cv.width = V * RENDER_SCALE;
 cv.height = V * RENDER_SCALE;
 cv.style.imageRendering = 'auto';
 let ctx = cv.getContext('2d', { alpha: false });
-const SPRITE_BASE = 'assets/sprites/';
-const boarSprites = {
-  runRight: new Image(), runUp: new Image(), runDiagonal: new Image(),
-  idleRight: new Image(), idleUp: new Image()
-};
-boarSprites.runRight.src = SPRITE_BASE + 'boar-run-right.png';
-boarSprites.runUp.src = SPRITE_BASE + 'boar-run-up.png';
-boarSprites.runDiagonal.src = SPRITE_BASE + 'boar-run-diagonal.png';
-boarSprites.idleRight.src = SPRITE_BASE + 'boar-idle-right.png';
-boarSprites.idleUp.src = SPRITE_BASE + 'boar-idle-up.png';
+const boarSprite = new Image();
+boarSprite.src = 'pixor-library-boar-selout-48px-8-sides.png';
 const spriteSheets = { crab:new Image(), crow:new Image(), golem:new Image(), spider:new Image(), spiderBoss:new Image() };
-spriteSheets.crab.src = SPRITE_BASE + 'crab-8-directions.png';
-spriteSheets.crow.src = SPRITE_BASE + 'crow-8-directions.png';
-spriteSheets.golem.src = SPRITE_BASE + 'golem-stone-8-directions.png';
-spriteSheets.spider.src = SPRITE_BASE + 'spider-8-directions.png';
-spriteSheets.spiderBoss.src = SPRITE_BASE + 'spider-boss-red-8-directions.png';
+spriteSheets.crab.src = 'pixor-library-crab-selout-40px-8-sides.png';
+spriteSheets.crow.src = 'pixor-library-crow-selout-32px-8-sides.png';
+spriteSheets.golem.src = 'pixor-library-golem-stone-selout-80px-8-sides.png';
+spriteSheets.spider.src = 'pixor-library-spider-selout-48px-8-sides%20(1).png';
+spriteSheets.spiderBoss.src = 'pixor-library-spider-selout-48px-8-sides%20(1).png';
 const spiderSheet = spriteSheets.spider;
 
-function drawBoarDirectionSprite(img, b, frame, width, height, flipX, flipY, strip) {
-  if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) return false;
-  const stripFrames = 12;
-  const fw = strip ? img.naturalWidth / stripFrames : img.naturalWidth;
-  const fh = img.naturalHeight;
-  // Canvas drawImage admite coordenadas fraccionarias: algunas tiras PNG (p. ej. 640 px / 12 cuadros) no dividen en píxeles enteros. Rechazarlas hacía caer al jabalí al dibujo de reserva y desalineaba la animación.
-  if (!fw || !fh) return false;
-  const cx = Math.round(b.x), cy = Math.round(b.y - height / 2);
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(img, strip ? (((frame % stripFrames) + stripFrames) % stripFrames) * fw : 0, 0, fw, fh, -width / 2, -height / 2, width, height);
-  ctx.restore();
-  return true;
-}
-function drawBoarPixor(b) {
-  const moving = b.walking !== false && (b.speed > 1 || b.moving || b.state === 'wander' && b.walking || b.state === 'charge');
-  const a = Number.isFinite(b.face) ? b.face : 0;
-  const dx = Math.cos(a), dy = Math.sin(a);
-  const ax = Math.abs(dx), ay = Math.abs(dy);
-  const frame = ((Math.floor((Number(b.anim) || 0) * 1.5) % 12) + 12) % 12;
-  if (!moving) {
-    if (ay > ax * 1.15) return drawBoarDirectionSprite(boarSprites.idleUp, b, 0, 28, 28, false, dy > 0, false);
-    return drawBoarDirectionSprite(boarSprites.idleRight, b, 0, 26, 28, dx < 0, false, false);
-  }
-  if (ay < ax * .55) return drawBoarDirectionSprite(boarSprites.runRight, b, frame, 36, 28, dx < 0, false, true);
-  if (ax < ay * .55) return drawBoarDirectionSprite(boarSprites.runUp, b, frame, 36, 28, false, dy > 0, true);
-  return drawBoarDirectionSprite(boarSprites.runDiagonal, b, frame, 36, 28, dx < 0, dy > 0, true);
-}
 function getSpriteFrameSize(img, columns = 8, rows = 16) {
   if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) return null;
   const fw = img.naturalWidth / columns, fh = img.naturalHeight / rows;
@@ -3756,7 +3718,7 @@ function drawPlayer(x, y, ang, fr, moving, sheathed) {
 }
 
 function drawBoar(b) {
-  if ((!b.type || b.type === 'boar') && drawBoarPixor(b)) return;
+  if ((!b.type || b.type === 'boar') && drawPixorSheet(boarSprite, b, 28, 28)) return;
   if (b.type === 'bat') return drawBat(b);
   if (b.type === 'golem') return drawGolem(b);
   if (b.type === 'spider' || b.type === 'elite') return drawSpider(b);
