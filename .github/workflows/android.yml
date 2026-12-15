@@ -14,6 +14,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Bundle offline credits artwork
+        run: |
+          test -s assets/grovebound-credits.webp
+          cp assets/grovebound-credits.webp app/src/main/assets/grovebound-credits.webp
+          test -s app/src/main/assets/grovebound-credits.webp
       - name: Validate game scripts
         run: |
           node --check js/game.js
