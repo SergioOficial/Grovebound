@@ -22,8 +22,14 @@ jobs:
       - name: Prepare release signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           test -n "$KEYSTORE_BASE64" || { echo "Missing KEYSTORE_BASE64 repository secret"; exit 1; }
+          test -n "$KEYSTORE_PASSWORD" || { echo "Missing KEYSTORE_PASSWORD repository secret"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "Missing KEY_ALIAS repository secret"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "Missing KEY_PASSWORD repository secret"; exit 1; }
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/grovebound-release.jks"
           test -s "$RUNNER_TEMP/grovebound-release.jks"
       - uses: gradle/gradle-build-action@v3
@@ -35,18 +41,22 @@ jobs:
         with:
           gradle-version: '8.9'
           arguments: assembleRelease --stacktrace
-      - name: Verify signed release APK
+      - name: Rename and verify signed APK
         run: |
-          APK=app/build/outputs/apk/release/app-release.apk
-          test -s "$APK"
+          SOURCE=app/build/outputs/apk/release/app-release.apk
+          TARGET=app/build/outputs/apk/release/grovebound.apk
+          test -s "$SOURCE"
+          cp "$SOURCE" "$TARGET"
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
-          "$APKSIGNER" verify --verbose "$APK"
+          "$APKSIGNER" verify --verbose "$TARGET"
+          echo "APK_PATH=$TARGET" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
-          name: Grovebound-v1.2.1-beta-release
-          path: app/build/outputs/apk/release/app-release.apk
+          name: grovebound-apk
+          path: app/build/outputs/apk/release/grovebound.apk
+          if-no-files-found: error
       - name: Publish tagged APK
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/release/app-release.apk
+          files: app/build/outputs/apk/release/grovebound.apk
