@@ -6414,6 +6414,11 @@ document.addEventListener('keydown', (e) => {
   if ($('chest').classList.contains('on')) { $('chClose').click(); e.preventDefault(); return; }
 });
 
+/* Grovebound 1.2.7: navegación por botón atrás Android y Escape */
+window.GroveboundHandleBack = function(){
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+};
+
 /* Grovebound LAN — mundo del anfitrión y perfiles separados */
 const groveLan = { connected:false, role:null, remote:null, lastSent:0, lastWorldSent:0, address:'', applyingWorld:false };
 function groveLanStatus(message){ const el=$('lanStatus'); if(el) el.textContent=message; }
