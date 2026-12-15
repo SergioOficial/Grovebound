@@ -805,3 +805,54 @@ html,body{
   #charUI #chCv { width:84px; height:105px; margin-bottom:5px; }
   #creditsPanel .credits-portrait { max-height:22dvh; width:auto; object-fit:contain; }
 }
+
+/* Grovebound 1.2.8 — el gesto vertical se captura dentro de cada recuadro */
+#creditsPanel, #lanPanel, #charUI {
+  display:none;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  touch-action:pan-y;
+}
+#creditsPanel.on, #lanPanel.on, #charUI.on { display:flex; }
+#creditsPanel .credits-card,
+#lanPanel .credits-card,
+#charUI .invCard {
+  box-sizing:border-box;
+  min-height:0;
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  scrollbar-width:thin;
+}
+#creditsPanel .credits-card *,
+#lanPanel .credits-card *,
+#charUI .invCard * { touch-action:pan-y; }
+#creditsPanel .credits-card input,
+#lanPanel .credits-card input,
+#charUI .invCard input { touch-action:auto; }
+#creditsBack, #lanClose, #cDone {
+  position:sticky;
+  bottom:0;
+  z-index:8;
+  display:block;
+  flex:0 0 auto;
+  width:100%;
+  min-height:50px;
+  margin-top:12px;
+  margin-bottom:4px;
+  touch-action:manipulation;
+}
+#creditsPanel .credits-card { scroll-padding-bottom:70px; }
+#lanPanel .credits-card { scroll-padding-bottom:70px; }
+#charUI .invCard { scroll-padding-bottom:70px; }
+@media (orientation:landscape) and (max-height:600px) {
+  #creditsPanel .credits-card,
+  #lanPanel .credits-card,
+  #charUI .invCard {
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);
+  }
+}
