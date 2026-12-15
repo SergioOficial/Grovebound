@@ -6647,7 +6647,7 @@ window.GroveboundHandleBack = function(){
 };
 
 /* Grovebound LAN 1.4.3 — salas locales públicas/privadas y varios clientes. */
-const groveLan={connected:false,role:null,remote:null,players:{},address:'',applyingWorld:false,rooms:[],started:false,worldInitialized:false};
+const groveLan={connected:false,role:null,remote:null,players:{},address:'',applyingWorld:false,rooms:[],started:false,worldInitialized:false,lastSent:0,lastWorldSent:0};
 function groveLanStatus(message){const el=$('lanStatus');if(el)el.textContent=message;}
 function groveLanSend(message){try{return !!(window.GroveboundLan&&window.GroveboundLan.send(JSON.stringify(message)));}catch(_){return false;}}
 function groveLanShow(view){['lanHome','lanCreateView','lanJoinView','lanLobbyView'].forEach(id=>$(id).classList.toggle('hidden',id!==view));}
