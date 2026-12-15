@@ -98,7 +98,8 @@ function drawBoarDirectionSprite(img, b, frame, width, height, flipX, flipY, str
   const stripFrames = 12;
   const fw = strip ? img.naturalWidth / stripFrames : img.naturalWidth;
   const fh = img.naturalHeight;
-  if (!fw || !fh || (strip && Math.abs(fw - Math.round(fw)) > .01)) return false;
+  // Canvas drawImage admite coordenadas fraccionarias: algunas tiras PNG (p. ej. 640 px / 12 cuadros) no dividen en píxeles enteros. Rechazarlas hacía caer al jabalí al dibujo de reserva y desalineaba la animación.
+  if (!fw || !fh) return false;
   const cx = Math.round(b.x), cy = Math.round(b.y - height / 2);
   ctx.save();
   ctx.translate(cx, cy);
