@@ -58,34 +58,22 @@ jobs:
           name: grovebound-apk
           path: app/build/outputs/apk/release/grovebound.apk
           if-no-files-found: error
-      - name: Publish Grovebound 1.3.3 release
+      - name: Publish Grovebound 1.3.4 release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.3
+          tag_name: v1.3.4
           target_commitish: main
-          name: Grovebound 1.3.3
+          name: Grovebound 1.3.4
           body: |
-            Lanzamiento de Grovebound 1.3.3.
+            Lanzamiento de Grovebound 1.3.4.
 
             Novedades:
-            - Icono oficial de Grovebound en Android.
-            - Pantalla de juego adaptada a horizontal y pantalla completa.
-            - Renderizado 4x con suavizado de imágenes y escalado de mayor calidad.
-            - Inventario y créditos con desplazamiento y botón de salida siempre visible.
-            - Inventario y créditos reorganizados para mantener los botones de salida visibles.
-            - Desplazamiento táctil dentro de créditos, personaje y LAN.
-            - Botones Volver siempre visibles en créditos, personaje, LAN e interfaces del juego.
-            - Botón Atrás de Android conectado a la navegación interna en vez de cerrar la app.
-            - Desplazamiento táctil corregido en todos los paneles y controles de salida accesibles sin recortar contenido.
-            - Árbol de habilidades reorganizado para separar desbloqueos y botones de navegación.
-            - Animaciones mejoradas del personaje y arañas normales y de élite.
-            - Nuevas hojas de sprites animadas para jabalíes, cangrejos, cuervos y gólems.
-            - Recursos Pixor organizados en assets/sprites y empaquetados para uso sin conexión.
-
-            - Araña jefa con el nuevo sprite rojo animado y ampliado.
-            - Arañas normales y élites ampliadas; las normales se tiñen de rojo al quedar con poca vida.
-            - Sprite rojo empaquetado también para funcionar sin conexión.
+            - Corrección del recorte de las animaciones del jabalí: ahora se muestran correctamente los 12 fotogramas de cada hoja.
+            - Cálculo automático del ancho y alto de los fotogramas de las hojas de sprites, sin modificar ni cortar los PNG originales.
+            - Corrección de la animación de cangrejos, cuervos, gólems y arañas mediante las dimensiones reales de sus hojas.
+            - Corrección de la hoja de sprites de la araña normal, que ahora se procesa con sus celdas reales de 48 × 48 píxeles.
+            - Código sincronizado entre la versión web y los recursos Android sin conexión.
 
             APK Android firmada: grovebound.apk
           prerelease: false
