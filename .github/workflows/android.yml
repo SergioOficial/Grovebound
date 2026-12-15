@@ -58,15 +58,15 @@ jobs:
           name: grovebound-apk
           path: app/build/outputs/apk/release/grovebound.apk
           if-no-files-found: error
-      - name: Publish Grovebound 1.2.6 release
+      - name: Publish Grovebound 1.2.7 release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.6
+          tag_name: v1.2.7
           target_commitish: main
-          name: Grovebound 1.2.6
+          name: Grovebound 1.2.7
           body: |
-            Lanzamiento de Grovebound 1.2.6.
+            Lanzamiento de Grovebound 1.2.7.
 
             Novedades:
             - Icono oficial de Grovebound en Android.
@@ -74,7 +74,9 @@ jobs:
             - Renderizado 4x con suavizado de imágenes y escalado de mayor calidad.
             - Inventario y créditos con desplazamiento y botón de salida siempre visible.
             - Inventario y créditos reorganizados para mantener los botones de salida visibles.
-            - Salida adicional con Escape/atrás del dispositivo.
+            - Desplazamiento táctil dentro de créditos, personaje y LAN.
+            - Botones Volver siempre visibles en créditos, personaje, LAN e interfaces del juego.
+            - Botón Atrás de Android conectado a la navegación interna en vez de cerrar la app.
 
             APK Android firmada: grovebound.apk
           prerelease: false
