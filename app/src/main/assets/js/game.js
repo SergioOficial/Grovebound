@@ -76,14 +76,51 @@ cv.height = V * RENDER_SCALE;
 cv.style.imageRendering = 'auto';
 let ctx = cv.getContext('2d', { alpha: false });
 const SPRITE_BASE = 'assets/sprites/';
-const spriteSheets = { boar:new Image(), crab:new Image(), crow:new Image(), golem:new Image(), spider:new Image(), spiderBoss:new Image() };
-spriteSheets.boar.src = SPRITE_BASE + 'boar-8-directions.png';
+const boarSprites = {
+  runRight: new Image(), runUp: new Image(), runDiagonal: new Image(),
+  idleRight: new Image(), idleUp: new Image()
+};
+boarSprites.runRight.src = SPRITE_BASE + 'boar-run-right.png';
+boarSprites.runUp.src = SPRITE_BASE + 'boar-run-up.png';
+boarSprites.runDiagonal.src = SPRITE_BASE + 'boar-run-diagonal.png';
+boarSprites.idleRight.src = SPRITE_BASE + 'boar-idle-right.png';
+boarSprites.idleUp.src = SPRITE_BASE + 'boar-idle-up.png';
+const spriteSheets = { crab:new Image(), crow:new Image(), golem:new Image(), spider:new Image(), spiderBoss:new Image() };
 spriteSheets.crab.src = SPRITE_BASE + 'crab-8-directions.png';
 spriteSheets.crow.src = SPRITE_BASE + 'crow-8-directions.png';
 spriteSheets.golem.src = SPRITE_BASE + 'golem-stone-8-directions.png';
 spriteSheets.spider.src = SPRITE_BASE + 'spider-8-directions.png';
 spriteSheets.spiderBoss.src = SPRITE_BASE + 'spider-boss-red-8-directions.png';
 const spiderSheet = spriteSheets.spider;
+
+function drawBoarDirectionSprite(img, b, frame, width, height, flipX, flipY, strip) {
+  if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) return false;
+  const fw = strip ? img.naturalWidth / 8 : img.naturalWidth;
+  const fh = img.naturalHeight;
+  if (!fw || !fh || (strip && Math.abs(fw - Math.round(fw)) > .01)) return false;
+  const cx = Math.round(b.x), cy = Math.round(b.y - height / 2);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, strip ? (frame % 8) * fw : 0, 0, fw, fh, -width / 2, -height / 2, width, height);
+  ctx.restore();
+  return true;
+}
+function drawBoarPixor(b) {
+  const moving = b.walking !== false && (b.speed > 1 || b.moving || b.state === 'wander' && b.walking || b.state === 'charge');
+  const a = Number.isFinite(b.face) ? b.face : 0;
+  const dx = Math.cos(a), dy = Math.sin(a);
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  const frame = ((Math.floor((Number(b.anim) || 0) * 1.5) % 8) + 8) % 8;
+  if (!moving) {
+    if (ay > ax * 1.15) return drawBoarDirectionSprite(boarSprites.idleUp, b, 0, 28, 28, false, dy > 0, false);
+    return drawBoarDirectionSprite(boarSprites.idleRight, b, 0, 26, 28, dx < 0, false, false);
+  }
+  if (ay < ax * .55) return drawBoarDirectionSprite(boarSprites.runRight, b, frame, 36, 28, dx < 0, false, true);
+  if (ax < ay * .55) return drawBoarDirectionSprite(boarSprites.runUp, b, frame, 36, 28, false, dy > 0, true);
+  return drawBoarDirectionSprite(boarSprites.runDiagonal, b, frame, 36, 28, dx < 0, dy > 0, true);
+}
 function drawPixorSheet(img, b, width, height) {
   if (!img || !img.complete || !img.naturalWidth || img.naturalWidth < 8 || img.naturalHeight < 16) return false;
   const fw = img.naturalWidth / 8, fh = img.naturalHeight / 16;
@@ -3650,7 +3687,7 @@ function drawPlayer(x, y, ang, fr, moving, sheathed) {
 }
 
 function drawBoar(b) {
-  if ((!b.type || b.type === 'boar') && drawPixorSheet(spriteSheets.boar, b, 28, 24)) return;
+  if ((!b.type || b.type === 'boar') && drawBoarPixor(b)) return;
   if (b.type === 'bat') return drawBat(b);
   if (b.type === 'golem') return drawGolem(b);
   if (b.type === 'spider' || b.type === 'elite') return drawSpider(b);
