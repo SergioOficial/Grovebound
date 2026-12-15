@@ -2542,10 +2542,28 @@ function updateQuakes(dt) {
 /* ---- Dibujo de los enemigos nuevos y efectos de suelo ---- */
 function drawBat(b) {
   const ox = Math.round(b.x), oy = Math.round(b.y) - 13 - Math.round(Math.sin(b.t * 5) * 2);
-  const fl = Math.floor(b.anim) & 1, BD = '#3b2f4d', WM = '#54406b', WD = '#2a2038', wy = fl ? -4 : 1;
-  rect(ox - 10, oy + wy - 2, 8, 3, WM); rect(ox - 7, oy + wy + 1, 5, 2, WD); rect(ox - 13, oy + wy, 3, 2, WD);
-  rect(ox + 2, oy + wy - 2, 8, 3, WM); rect(ox + 2, oy + wy + 1, 5, 2, WD); rect(ox + 10, oy + wy, 3, 2, WD);
+  // Aleteo continuo de cuatro poses: el JSON Pixor define el clip Fly,
+  // pero mientras no esté el modelo/atlas exportado usamos este sprite procedural.
+  const flap = Math.sin(b.anim * .72);
+  const lift = Math.round(flap * 4);
+  const spread = Math.round((1 - Math.abs(flap)) * 3);
+  const BD = '#3b2f4d', WM = '#54406b', WD = '#2a2038', WH = '#725987';
+  // Alas articuladas: hombro, membrana y punta cambian de altura cada aleteo.
+  rect(ox - 4, oy - 2, 4, 3, WD); rect(ox + 1, oy - 2, 4, 3, WD);
+  rect(ox - 8 - spread, oy - 4 - lift, 5 + spread, 3, WM);
+  rect(ox + 3, oy - 4 - lift, 5 + spread, 3, WM);
+  rect(ox - 12 - spread, oy - 5 - lift, 4, 3, WH);
+  rect(ox + 8, oy - 5 - lift, 4, 3, WH);
+  rect(ox - 10 - spread, oy - 2 - lift, 4, 3, WD);
+  rect(ox + 6, oy - 2 - lift, 4, 3, WD);
+  // Dedos y borde inferior de la membrana para dar lectura de ala de murciélago.
+  rect(ox - 11 - spread, oy + 1 - lift, 3, 2, WD);
+  rect(ox - 6, oy + 1 - Math.round(lift * .45), 3, 2, WD);
+  rect(ox + 3, oy + 1 - Math.round(lift * .45), 3, 2, WD);
+  rect(ox + 9, oy + 1 - lift, 3, 2, WD);
+  // Cuerpo y orejas.
   rect(ox - 3, oy - 5, 6, 8, BD); rect(ox - 3, oy - 7, 2, 3, BD); rect(ox + 1, oy - 7, 2, 3, BD);
+  rect(ox - 2, oy - 5, 4, 2, '#514064');
   const eye = b.state === 'dive' || b.state === 'windup' ? '#ff2b2b' : '#ffd23f';
   rect(ox - 2, oy - 3, 1, 1, eye); rect(ox + 1, oy - 3, 1, 1, eye); rect(ox - 1, oy, 2, 1, '#ffffff');
 }
