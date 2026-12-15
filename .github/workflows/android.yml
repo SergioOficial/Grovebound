@@ -58,15 +58,15 @@ jobs:
           name: grovebound-apk
           path: app/build/outputs/apk/release/grovebound.apk
           if-no-files-found: error
-      - name: Publish Grovebound 1.3.8 release
+      - name: Publish Grovebound 1.3.9 release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.8
+          tag_name: v1.3.9
           target_commitish: main
-          name: Grovebound 1.3.8
+          name: Grovebound 1.3.9
           body: |
-            Lanzamiento de Grovebound 1.3.8.
+            Lanzamiento de Grovebound 1.3.9.
 
             Novedades:
             - Corrección del recorte de las animaciones del jabalí: ahora se muestran correctamente los 12 fotogramas de cada hoja.
@@ -76,7 +76,8 @@ jobs:
             - La araña venenosa roja es una especie separada y dispara proyectiles que envenenan; la araña común nunca cambia de color por poca vida.
             - Las arañas normales y rojas muestran solo la celda direccional correspondiente a su movimiento; la reina conserva su apariencia roja de jefa de la primera mazmorra.
             - Quietas, muestran un fotograma fijo y no giran ni animan sus patas sin moverse.
-            - Inventario reajustado para pantallas pequeñas: el contenido ahora puede encogerse y desplazarse, y se cierra con una X superior.
+            - Inventario reajustado para pantallas pequeñas: contenido adaptable y desplazable, con botón X visible y funcional en la esquina superior.
+            - Nombre del jugador sobre el personaje reducido para no tapar la partida.
             - Movimiento horizontal de arañas fijado a la celda exacta de derecha o izquierda de la hoja de sprites.
             - Ajustes con desplazamiento y botón Volver al menú visible en pantallas pequeñas.
             - Código sincronizado entre la versión web y los recursos Android sin conexión.

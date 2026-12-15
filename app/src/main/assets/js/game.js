@@ -3869,14 +3869,14 @@ function render() {
       Object.assign(APPEAR, v.o.appearance || {});
       drawPlayer(v.o.x, v.o.y, v.o.ang || 0, v.o.anim || 0, !!v.o.moving, true);
       Object.assign(APPEAR, old);
-      ctx.save(); ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 2; ctx.strokeStyle = '#101a14'; ctx.fillStyle = '#ffffff';
+      ctx.save(); ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 1.5; ctx.strokeStyle = '#101a14'; ctx.fillStyle = '#ffffff';
       const tag = String(v.o.name || 'Invitado').slice(0,18); ctx.strokeText(tag, v.o.x, v.o.y - 27); ctx.fillText(tag, v.o.x, v.o.y - 27); ctx.restore();
     } else {
       if (P.hurtT > 0 && (Math.floor(gt * 16) & 1)) ctx.globalAlpha = .35;
       if (P.dead) ctx.globalAlpha = .6;
       TINT = P.hurtT > .8 ? '#ff7b6e' : null;
       drawPlayer(P.x, P.y - (P.mount ? 7 : 0), P.ang, Math.floor(P.anim) & 1, !P.mount && P.speed > 8 && P.dashT <= 0, P.atkT < 0);
-      if (groveCharacterName) { ctx.save(); ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 2; ctx.strokeStyle = '#101a14'; ctx.fillStyle = '#ffffff'; const ownTag = String(groveCharacterName).slice(0,18); ctx.strokeText(ownTag, P.x, P.y - (P.mount ? 34 : 27)); ctx.fillText(ownTag, P.x, P.y - (P.mount ? 34 : 27)); ctx.restore(); }
+      if (groveCharacterName) { ctx.save(); ctx.font = 'bold 6px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 1.5; ctx.strokeStyle = '#101a14'; ctx.fillStyle = '#ffffff'; const ownTag = String(groveCharacterName).slice(0,18); ctx.strokeText(ownTag, P.x, P.y - (P.mount ? 34 : 27)); ctx.fillText(ownTag, P.x, P.y - (P.mount ? 34 : 27)); ctx.restore(); }
       TINT = null; ctx.globalAlpha = 1; if (inWater()) drawSwimFx(P.x, P.y); drawFireSword(P.x, P.y - (P.mount ? 7 : 0), P.ang);
     }
   }
