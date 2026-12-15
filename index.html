@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Grovebound</title>
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="cv" width="240" height="240"></canvas>
+    <div id="hud">
+      <div id="hp">
+        <svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true">
+          <g fill="#ff4d4d"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="2"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></g>
+          <rect x="1" y="1" width="1" height="1" fill="#ffd0c8"/>
+        </svg>
+        <div class="hpbar"><div id="hpGhost"></div><div id="hpFill"></div><span id="hpText">100</span></div>
+      </div>
+      <div id="xp"><div class="xpbar"><div id="xpFill"></div><span id="xpLbl">Nv. 1</span></div></div>
+      <button id="pauseBtn" aria-label="Pausa"><i></i><i></i></button>
+      <div id="statusCol"><div id="potion"><svg viewBox="0 0 8 10" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="2" height="1" fill="#8b5a2b"/><rect x="3" y="1" width="2" height="2" fill="#cfe8ff"/><rect x="2" y="3" width="4" height="1" fill="#cfe8ff"/><rect x="1" y="4" width="6" height="5" fill="#e8463b"/><rect x="2" y="9" width="4" height="1" fill="#e8463b"/><rect x="2" y="5" width="1" height="2" fill="#ffb3a8"/><rect x="1" y="4" width="6" height="1" fill="#ff7a6e"/></svg><span id="potionT">5</span></div><div id="burn"><svg viewBox="0 0 8 10" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="2" height="2" fill="#ffd23f"/><rect x="2" y="2" width="4" height="2" fill="#ff9a3d"/><rect x="1" y="4" width="6" height="4" fill="#e8501a"/><rect x="2" y="8" width="4" height="2" fill="#c2330f"/><rect x="3" y="5" width="2" height="3" fill="#ffd23f"/></svg><span id="burnT">3</span></div><div id="poison"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="6" height="5" fill="#c4f08a"/><rect x="0" y="1" width="8" height="3" fill="#c4f08a"/><rect x="2" y="2" width="1" height="2" fill="#1b2b12"/><rect x="5" y="2" width="1" height="2" fill="#1b2b12"/><rect x="3" y="4" width="2" height="1" fill="#1b2b12"/><rect x="2" y="5" width="4" height="2" fill="#c4f08a"/><rect x="3" y="5" width="1" height="2" fill="#1b2b12"/><rect x="5" y="5" width="0" height="2" fill="#1b2b12"/></svg><span id="poisonT">3</span></div></div>
+      <div id="bubbles"></div>
+      <div id="statusCol2"><div id="bleed"><svg viewBox="0 0 8 10" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="2" height="2" fill="#e8463b"/><rect x="2" y="2" width="4" height="2" fill="#e8463b"/><rect x="1" y="4" width="6" height="4" fill="#b3121d"/><rect x="2" y="8" width="4" height="1" fill="#b3121d"/><rect x="2" y="4" width="1" height="2" fill="#ff8a8f"/></svg><span id="bleedT">3</span></div><div id="pbadges"></div></div>
+      <div id="toast"></div>
+      <div id="fishUi"><div id="fishMsg"></div><div id="fishBar"><div id="fishZone"></div><div id="fishMark"></div></div></div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <div id="joyZone">
+      <div id="joyHint">mover</div>
+      <div id="joyBase"><div id="joyStick"><span id="joyArrow">»</span></div></div>
+    </div>
+    <div id="pad">
+      <button id="bQ" aria-label="Slot rápido"><span id="qIcon"></span><b id="qCount"></b></button>
+      <button class="btn sm" id="bH1" aria-label="H1"><span class="face" id="h1Face">H1</span></button>
+      <button class="btn sm" id="bH2" aria-label="H2"><span class="face" id="h2Face">H2</span></button>
+      <button class="btn sm" id="bH3" aria-label="H3"><span class="face" id="h3Face">H3</span></button>
+      <button class="btn sm" id="bInv" aria-label="Inventario"><span class="face">INV</span></button>
+      <button class="btn" id="bD" aria-label="Dash"><span class="face">D</span></button>
+      <button class="btn" id="bA" aria-label="Ataque"><span class="face">A</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="menu">
+  <canvas id="menuCv" width="180" height="320"></canvas>
+  <div id="menuMain">
+    <h1 id="title">Grovebound</h1>
+    <p id="sub">Bosque · Cabaña · Cueva</p>
+    <button class="mb primary" id="mNew">Nueva Partida</button>
+    <button class="mb" id="mLoad">Cargar Partida</button>
+    <button class="mb" id="mChar">Personaje</button>
+    <button class="mb" id="mOpt">Opciones</button>
+    <button class="mb" id="mCredits">Créditos</button>
+    <button class="mb" id="mQuit">Salir</button>
+  </div>
+  <div id="creditsPanel" class="credits-panel"><div class="credits-card"><h2>Créditos</h2><p><b>Director y diseñador</b><br>Brandon</p><p><b>Subdirector, gráficos y mantenimiento</b><br>𐔌Sergio—Dev</p><p><b>Compilación</b><br>SergioOficial — Pixel-Studios</p><p class="credits-note">Licencia privada. La música, la historia y la dirección creativa pertenecen a Brandon. Prohibida la redistribución no autorizada.</p><small>Grovebound · v1.2.1 beta</small><button class="mb primary" id="creditsBack">Volver</button></div></div>
+  <div id="bye"><h2>¡Hasta pronto!</h2><p>Ya puedes cerrar esta pestaña.</p><button class="mb" id="byeBack">Volver al menú</button></div>
+  <div id="ver">v1.2.1 beta</div>
+</div>
+
+<div id="charUI">
+  <div class="invCard">
+    <h2>Personaje</h2>
+    <canvas id="chCv" width="24" height="30"></canvas>
+    <label class="character-name-label" for="characterName">Nombre del personaje</label><input id="characterName" class="character-name-input" maxlength="18" autocomplete="off" placeholder="Escribe tu nombre">
+    <div class="crow"><span>Piel</span><div id="cSkin"></div></div>
+    <div class="crow"><span>Cabello</span><div id="cHair"></div></div>
+    <div class="crow"><span>Ropa</span><div id="cCloth"></div></div>
+    <div class="crow"><span>Peinado</span><div id="cStyle"></div></div>
+    <button id="cDone">Listo</button>
+  </div>
+</div>
+
+<div id="shop">
+  <div class="invCard">
+    <h2 id="shTitle">Tienda</h2>
+    <div class="gold"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="2" y="0" width="4" height="8" fill="#ffd23f"/><rect x="1" y="1" width="6" height="6" fill="#ffd23f"/><rect x="0" y="2" width="8" height="4" fill="#ffd23f"/><rect x="2" y="2" width="4" height="4" fill="#c9a227"/><rect x="3" y="3" width="2" height="2" fill="#ffd23f"/></svg><b id="shGold">0</b><span>GC</span></div>
+    <div class="tabs"><button class="tab on" id="shTabB">Comprar</button><button class="tab" id="shTabS">Vender</button><button class="tab" id="shTabR" style="display:none">Reparar</button></div>
+    <div id="shBody">
+      <div id="shBuy" class="pane"></div>
+      <div id="shSell" class="pane hidden"><div id="shGrid" class="g5"></div></div>
+      <div id="shRep" class="pane hidden"></div>
+    </div>
+    <div id="shDetail"></div>
+    <button id="shClose">Cerrar</button>
+  </div>
+</div>
+
+<div id="dlg"><div id="dlgBox"><div id="dlgName"></div><div id="dlgText"></div><div id="dlgHint">▼</div></div></div>
+
+<div id="mapView">
+  <div class="invCard">
+    <h2 id="mapTitle">Mapa</h2>
+    <canvas id="mapCv" width="240" height="240"></canvas>
+    <div class="hintc">Rojo: tú · Cian/gris: runas · Carpa: mascotas · Marrón: cabaña · Gris: cueva · Azul: escalera · Arco oscuro: mazmorra · Verde grande: Gran Roble · Cono con cráter: Volcán</div>
+    <button id="mapClose">Cerrar</button>
+  </div>
+</div>
+
+<div id="chest">
+  <div class="invCard">
+    <h2>Cofre</h2>
+    <div id="chGrid" class="g5"></div>
+    <div class="lbl">Mochila</div>
+    <div id="chInvGrid" class="g5"></div>
+    <div id="chMsg" class="hintc"></div>
+    <button id="chClose">Cerrar</button>
+  </div>
+</div>
+
+<div id="inv">
+  <div class="invCard">
+    <div class="tabs"><button class="tab on" id="tabO">Objetos</button><button class="tab" id="tabS">Habilidades<span id="tabDot"></span></button><button class="tab" id="tabU">Mejoras<span id="tabDotU"></span></button></div>
+    <div id="invBody">
+    <div id="tabObj" class="pane">
+    <div class="equip">
+      <div class="eqcol" id="eqL"></div>
+      <canvas id="invChar" width="24" height="30"></canvas>
+      <div class="eqcol" id="eqR"></div>
+    </div>
+    <div class="gold"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="2" y="0" width="4" height="8" fill="#ffd23f"/><rect x="1" y="1" width="6" height="6" fill="#ffd23f"/><rect x="0" y="2" width="8" height="4" fill="#ffd23f"/><rect x="2" y="2" width="4" height="4" fill="#c9a227"/><rect x="3" y="3" width="2" height="2" fill="#ffd23f"/></svg><b id="goldN">0</b><span>GC</span></div>
+    <div id="invGrid"></div>
+    </div>
+    <div id="tabSk" class="pane hidden"><div id="skPts"></div><div id="skTree"></div></div>
+    <div id="tabUp" class="pane hidden"><div id="upGrid" class="g5"></div></div>
+    </div>
+    <div id="invDetail"></div>
+    <button id="invClose">Continuar</button>
+  </div>
+</div>
+
+<div id="overlay">
+  <div class="card">
+    <h2 id="ovTitle">Pausa</h2>
+    <p id="ovMsg"></p>
+    <button id="ovBtn">Continuar</button>
+    <div id="ovExtra">
+      <button class="ovb" id="ovSave">Guardar Partida</button>
+      <button class="ovb" id="ovLoad">Cargar Partida</button>
+      <button class="ovb" id="ovBest">Bestiario</button>
+      <button class="ovb" id="ovOpt">Opciones</button>
+      <button class="ovb" id="ovMenu">Menú Principal</button>
+    </div>
+    <div id="slotsView">
+      <div id="slotList"></div>
+      <button class="ovb" id="slotBack">Volver</button>
+    </div>
+    <div id="optView">
+      <button class="ovb" id="optMusic">Música: Sí</button>
+      <button class="ovb" id="optSfx">Efectos (SFX): Sí</button>
+      <button class="ovb" id="optBack">Volver</button>
+    </div>
+    <div id="confView">
+      <button class="ovb" id="cfSave">Guardar y Salir</button>
+      <button class="ovb" id="cfNo">Salir sin guardar</button>
+      <button class="ovb" id="cfCancel">Cancelar</button>
+    </div>
+    <div id="lconfView">
+      <button class="ovb" id="lcYes">Confirmar</button>
+      <button class="ovb" id="lcNo">Cancelar</button>
+    </div>
+    <div id="deathView">
+      <button class="ovb" id="dtRespawn">Reaparecer</button>
+      <button class="ovb" id="dtMenu">Menú Principal</button>
+    </div>
+    <div id="exitView">
+      <button class="ovb" id="exConfirm">Confirmar</button>
+      <button class="ovb" id="exNo">Rechazar</button>
+    </div>
+    <div id="bestView">
+      <div id="bestGrid"></div>
+      <div id="bestDet"></div>
+      <button class="ovb" id="bestBack">Volver</button>
+    </div>
+    <div id="questView">
+      <div id="qList"></div>
+      <button class="ovb" id="qClose">Cerrar</button>
+    </div>
+    <div id="descView">
+      <button class="ovb" id="dsConfirm">Confirmar</button>
+      <button class="ovb" id="dsNo">Rechazar</button>
+    </div>
+    <div id="runeView">
+      <div id="runeList"></div>
+      <button class="ovb" id="runeClose">Cerrar</button>
+    </div>
+    <div id="dunView">
+      <button class="ovb" id="dnSave">Guardar y Entrar</button>
+      <button class="ovb" id="dnGo">Entrar sin Guardar</button>
+      <button class="ovb" id="dnNo">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/game.js"></script>
+</body>
+</html>
