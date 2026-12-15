@@ -1,28 +1,34 @@
 # Grovebound
 
-**Versión 1.4.3** · Aventura de acción y exploración pixel-art para Android y navegador.
+**v1.4.3** · Aventura de supervivencia y exploración pixel-art para navegador y Android.
 
-## Descargar
+## Descargar para Android
 
-[**Descargar APK Android**](https://github.com/SergioOficial/Grovebound/releases/download/v1.4.3/grovebound.apk)
+[**Descargar Grovebound 1.4.3 (APK)**](https://github.com/SergioOficial/Grovebound/releases/latest/download/grovebound.apk)
 
-La APK se publica firmada al completar correctamente la compilación de GitHub Actions.
+La APK firmada también se publica como artefacto de GitHub Actions cuando termina correctamente la compilación de la rama principal.
 
-## Novedades de la 1.4.3
+## Novedades de la versión 1.4.3
 
-- Multijugador LAN por Wi-Fi para salas públicas y privadas.
-- Salas de 2 a 8 jugadores, búsqueda automática en la red local y contraseña opcional.
-- Lobby con lista de participantes e inicio de partida controlado por el anfitrión.
-- Sincronización inicial del mundo y del cofre compartido.
-- Controles adaptados a horizontal: cruceta de seis direcciones, joystick alternativo y doble toque para correr.
-- Orientación adaptable al girar el dispositivo.
-- Centro de noticias con caché para consulta sin conexión.
-- Mejoras de animaciones, criaturas, navegación y paneles táctiles.
+- Orientación adaptable al giro del dispositivo y modo horizontal a pantalla completa.
+- Controles táctiles alternativos: joystick o cruceta de seis direcciones.
+- Doble toque en una dirección para correr.
+- Distribución de controles optimizada para pantallas horizontales, con movimiento a la izquierda y acciones repartidas a la derecha.
+- Paneles de créditos, personaje y LAN con desplazamiento táctil y botones para volver.
+- Centro de noticias con actualización remota y caché local.
+- Salas LAN públicas y privadas, descubrimiento automático por Wi-Fi y lobby para 2–8 jugadores.
+- Sincronización de posiciones y del estado inicial del mundo desde el anfitrión.
+- Sincronización del contenido del cofre compartido entre los participantes.
+- Animaciones y hojas de sprites direccionales para criaturas, incluidas arañas y araña jefe.
+
+## Estado del multijugador LAN
+
+La conexión, el descubrimiento de salas, el lobby y la sincronización inicial están integrados. Esta versión todavía no debe considerarse una experiencia LAN totalmente terminada: la sincronización continua de inventarios individuales, botín del mundo, progreso y guardado compartido necesita pruebas y ajustes adicionales en varios dispositivos.
 
 ## Créditos
 
-- Dirección e historia: Brandon.
-- Desarrollo, gráficos y mantenimiento: SergioOficial.
-- Compilación Android: Pixel-Studios.
+- **Director y diseñador:** Brandon
+- **Subdirector, gráficos y mantenimiento:** 𐔌Sergio—Dev
+- **Compilación:** SergioOficial — Pixel-Studios
 
-Licencia privada. No se autoriza la redistribución sin permiso.
+Licencia privada. La música, la historia y la dirección creativa pertenecen a Brandon. No se autoriza la redistribución sin permiso.
