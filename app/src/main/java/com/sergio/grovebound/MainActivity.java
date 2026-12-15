@@ -24,6 +24,7 @@ public class MainActivity extends Activity {
   private volatile ServerSocket server;
   private volatile boolean hosting=false, roomPrivate=false, gameStarted=false;
   private volatile int maxPlayers=2;
+  private int playerCount(){return clients.size()+1;}
   private volatile String roomPassword="", roomName="Mundo Grovebound", hostName="Anfitrión";
   private volatile DatagramSocket discoverySocket;
   private final Object sendLock=new Object();
@@ -44,7 +45,7 @@ public class MainActivity extends Activity {
     try{Enumeration<NetworkInterface> ns=NetworkInterface.getNetworkInterfaces();while(ns.hasMoreElements()){NetworkInterface n=ns.nextElement();if(!n.isUp()||n.isLoopback())continue;Enumeration<InetAddress> as=n.getInetAddresses();while(as.hasMoreElements()){InetAddress a=as.nextElement();if(a instanceof Inet4Address&&!a.isLoopbackAddress()){String name=n.getName().toLowerCase(Locale.ROOT);if(name.contains("wlan")||name.contains("wifi"))return a.getHostAddress();}}}}catch(Exception ignored){} return "";
   }
   private JSONObject lobby(){
-    JSONObject o=new JSONObject();try{o.put("type","lobby");o.put("host",true);o.put("players",clients.size()+1);o.put("maxPlayers",maxPlayers);o.put("private",roomPrivate);o.put("started",gameStarted);o.put("name",roomName);JSONArray names=new JSONArray();names.put(hostName);for(Client c:clients)if(c.alive)names.put(c.name);o.put("playerNames",names);}catch(Exception ignored){}return o;
+    JSONObject o=new JSONObject();try{o.put("type","lobby");o.put("host",true);o.put("players",playerCount());o.put("maxPlayers",maxPlayers);o.put("private",roomPrivate);o.put("started",gameStarted);o.put("name",roomName);JSONArray names=new JSONArray();names.put(hostName);for(Client c:clients)if(c.alive)names.put(c.name);o.put("playerNames",names);}catch(Exception ignored){}return o;
   }
   private void broadcast(String line){for(Client c:clients)c.write(line);dispatch(line);}
   private void relayFrom(Client source,String line){for(Client target:clients)if(target!=source)target.write(line);dispatch(line);}
@@ -71,9 +72,9 @@ public class MainActivity extends Activity {
       if(!"join".equals(hello.optString("type"))){socket.close();return;}
       String supplied=hello.optString("password","");
       if(roomPrivate&&!roomPassword.equals(supplied)){c.write("{\"type\":\"rejected\",\"reason\":\"Contraseña incorrecta\"}");c.close();return;}
-      if(!hosting||clients.size()+1>=maxPlayers||gameStarted){c.write("{\"type\":\"rejected\",\"reason\":\"La sala está llena o cerrada\"}");c.close();return;}
+      if(!hosting||playerCount()>=maxPlayers||gameStarted){c.write("{\"type\":\"rejected\",\"reason\":\"La sala está llena o cerrada\"}");c.close();return;}
       String requestedName=hello.optString("name","Jugador").replaceAll("[\\r\\n]","").trim();if(requestedName.isEmpty())requestedName="Jugador";c.name=requestedName.length()>18?requestedName.substring(0,18):requestedName;socket.setSoTimeout(0);clients.add(c);
-      c.write("{\"type\":\"joined\",\"players\":"+ (clients.size()+1)+",\"maxPlayers\":"+maxPlayers+"}");
+      c.write("{\"type\":\"joined\",\"players\":"+ playerCount()+",\"maxPlayers\":"+maxPlayers+"}");
       broadcastLobby();
       String line;while(c.alive&&(line=in.readLine())!=null){if(line.length()>250000)continue;JSONObject msg=new JSONObject(line);String type=msg.optString("type","");
         if("player".equals(type)||"hello".equals(type)||"world".equals(type)){relayFrom(c,line);}else if("sharedChest".equals(type)){dispatch(line);}
@@ -91,7 +92,7 @@ public class MainActivity extends Activity {
         net.execute(()->{
           try{DatagramSocket ds=new DatagramSocket(UDP_PORT);ds.setBroadcast(true);discoverySocket=ds;byte[] buf=new byte[1024];
             while(hosting&&!ds.isClosed()){DatagramPacket p=new DatagramPacket(buf,buf.length);ds.receive(p);String q=new String(p.getData(),p.getOffset(),p.getLength(),StandardCharsets.UTF_8);
-              if("GROVEBOUND_DISCOVER".equals(q)){JSONObject reply=new JSONObject();reply.put("type","GROVEBOUND_ROOM");reply.put("name",roomName);reply.put("ip",localAddress());reply.put("port",TCP_PORT);reply.put("players",clients.size()+1);reply.put("maxPlayers",maxPlayers);reply.put("private",roomPrivate);byte[] data=reply.toString().getBytes(StandardCharsets.UTF_8);ds.send(new DatagramPacket(data,data.length,p.getAddress(),p.getPort()));}}
+              if("GROVEBOUND_DISCOVER".equals(q)){JSONObject reply=new JSONObject();reply.put("type","GROVEBOUND_ROOM");reply.put("name",roomName);reply.put("ip",localAddress());reply.put("port",TCP_PORT);reply.put("players",playerCount());reply.put("maxPlayers",maxPlayers);reply.put("private",roomPrivate);byte[] data=reply.toString().getBytes(StandardCharsets.UTF_8);ds.send(new DatagramPacket(data,data.length,p.getAddress(),p.getPort()));}}
           }catch(Exception ignored){}
         });
         return localAddress()+":"+TCP_PORT;
@@ -115,7 +116,7 @@ public class MainActivity extends Activity {
         return activeClient!=null&&activeClient.write(message);
       }catch(Exception e){return false;}
     }
-    @JavascriptInterface public boolean startGame(){if(!hosting||gameStarted||clients.isEmpty())return false;gameStarted=true;broadcast("{\"type\":\"gameStart\"}");return true;}
+    @JavascriptInterface public boolean startGame(){if(!hosting||gameStarted)return false;gameStarted=true;broadcast("{\"type\":\"gameStart\"}");return true;}
     @JavascriptInterface public void disconnect(){if(hosting)closeRoom();if(activeClient!=null){activeClient.close();activeClient=null;}dispatch("{\"type\":\"disconnected\"}");}
   }
   private volatile ClientConnection activeClient;
