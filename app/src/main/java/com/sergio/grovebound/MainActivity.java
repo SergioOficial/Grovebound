@@ -76,7 +76,7 @@ public class MainActivity extends Activity {
       c.write("{\"type\":\"joined\",\"players\":"+ (clients.size()+1)+",\"maxPlayers\":"+maxPlayers+"}");
       broadcastLobby();
       String line;while(c.alive&&(line=in.readLine())!=null){if(line.length()>250000)continue;JSONObject msg=new JSONObject(line);String type=msg.optString("type","");
-        if("player".equals(type)||"hello".equals(type)||"world".equals(type)){relayFrom(c,line);}
+        if("player".equals(type)||"hello".equals(type)||"world".equals(type)||"sharedChest".equals(type)){relayFrom(c,line);}
       }
     }catch(Exception ignored){}finally{if(c!=null)c.close();else try{socket.close();}catch(Exception ignored){}}
   }
