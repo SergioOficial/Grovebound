@@ -1,0 +1,53 @@
+{
+  "cameras": [
+    {
+      "name": "South",
+      "scale": {
+        "canvas": [
+          40,
+          40
+        ],
+        "pixels_per_metre": 33.594764709472656
+      },
+      "view": "three-quarter"
+    }
+  ],
+  "clip_files": [],
+  "clips": [
+    {
+      "name": "Fly"
+    }
+  ],
+  "export": {
+    "anim_scale": 1,
+    "extrude": 0,
+    "formats": [
+      "png"
+    ],
+    "layout": "grid",
+    "padding": 0,
+    "path": "out/bat.png",
+    "power_of_two": false
+  },
+  "import": {
+    "heuristic": 5,
+    "offset": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scale": 1.0,
+    "up": "y"
+  },
+  "model": "bat.glb",
+  "name": "Untitled project",
+  "pixor": "project",
+  "styles": [
+    {
+      "name": "Pixel Art",
+      "overrides": {},
+      "preset": "selout"
+    }
+  ],
+  "version": 1
+}
