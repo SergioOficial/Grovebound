@@ -6377,7 +6377,8 @@ function frame(now) {
   }
   if (wasPaused && !paused) { mountLock = .45; unpausedAt = performance.now(); atkBuf = 0; dashBuf = 0; heldA = false; } wasPaused = paused;
   stepFx(dtR); render(); updateHUD(dtR);
-  if (groveLan.connected && now - groveLan.lastSent > 100) { groveLan.lastSent = now; groveLan.sendPlayer(); }\n  if (groveLan.connected && groveLan.role === 'host' && now - groveLan.lastWorldSent > 1800) { groveLan.lastWorldSent = now; groveLan.sendWorld(); }
+  if (groveLan.connected && now - groveLan.lastSent > 100) { groveLan.lastSent = now; groveLan.sendPlayer(); }
+  if (groveLan.connected && groveLan.role === 'host' && now - groveLan.lastWorldSent > 1800) { groveLan.lastWorldSent = now; groveLan.sendWorld(); }
   requestAnimationFrame(frame);
 }
 resetGame(); showMenu();
