@@ -477,3 +477,5 @@ html,body{
 #lanPanel .credits-card{gap:10px}
 #lanPanel input{display:block;margin:8px auto 12px}
 #lanPanel .mb{margin-top:7px}
+
+.credits-portrait{display:block;width:100%;max-width:440px;height:auto;margin:10px auto 14px;border:2px solid #b59a58;border-radius:7px;image-rendering:pixelated;box-shadow:0 4px 16px #0009}.credits-people{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.credit-person{padding:9px 6px;background:#203326;border:1px solid #64794d;border-radius:6px}.credit-person b,.credit-person span{display:block}.credit-person b{color:#ffd23f;font-size:15px}.credit-person span{margin-top:4px;color:#eee5ce;font-size:11px;line-height:1.35}
