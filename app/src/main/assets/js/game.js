@@ -3176,13 +3176,13 @@ function fireWeb(b, ang, spd) {
 }
 function updateSpider(b, dt) {
   const el = b.type === 'elite';
-  b.anim += dt * 8; b.atkCd -= dt; b.shotCd -= dt; b.leapCd -= dt;
+  b.atkCd -= dt; b.shotCd -= dt; b.leapCd -= dt;
   const dx = P.x - b.x, dy = P.y - b.y, d = Math.hypot(dx, dy), toP = Math.atan2(dy, dx), calm = P.dead || gt < graceUntil;
   const peaceful = !el && upg.heart === 2; // con el Corazón de Araña, las arañas normales actúan normal pero no atacan
   switch (b.state) {
     case 'chase':
       // La araña conserva su última orientación al detenerse; solo gira al desplazarse.
-      if (d > 22) b.face = Math.atan2(dy, dx);
+      if (d > 22) { b.face = Math.atan2(dy, dx); b.anim += dt * 8; }
       if (calm) break;
       if (!peaceful) {
         if (el && b.leapCd <= 0 && d > 44 && d < 150) { b.state = 'leapwind'; b.timer = .6; b.tx = P.x; b.ty = P.y; sfxAt('screech', b.x, b.y); break; }
@@ -3192,15 +3192,15 @@ function updateSpider(b, dt) {
       if (d > 22) moveEnt(b, Math.cos(toP) * (el ? 56 : 44) * dt, Math.sin(toP) * (el ? 56 : 44) * dt, b.r);
       break;
     case 'biteWind':
-      b.timer -= dt; b.face = toP;
+      b.timer -= dt;
       if (b.timer <= 0) { if (d < 30 && P.inv <= 0) { hurtPlayer(el ? 20 : 12, b.x, b.y, 200); sfxAt('bite', b.x, b.y); } b.atkCd = el ? .9 : 1.3; b.state = 'chase'; }
       break;
     case 'shootWind':
-      b.timer -= dt; b.face = toP;
+      b.timer -= dt;
       if (b.timer <= 0) { fireWeb(b, Math.atan2(P.y - b.y, P.x - b.x), 105); b.shotCd = rand(3, 4.5); b.state = 'chase'; }
       break;
     case 'leapwind':
-      b.timer -= dt; b.face = toP;
+      b.timer -= dt;
       if (b.timer <= 0) { b.state = 'leap'; b.lt = 0; b.sx = b.x; b.sy = b.y; }
       break;
     case 'leap': {
@@ -3220,14 +3220,14 @@ function updateSpider(b, dt) {
   }
 }
 function updateBoss(b, dt) {
-  b.anim += dt * 6; b.atkCd -= dt; b.shotCd -= dt; b.lungeCd -= dt;
+  b.atkCd -= dt; b.shotCd -= dt; b.lungeCd -= dt;
   const rage = b.hp <= b.max * .2, dx = P.x - b.x, dy = P.y - b.y, d = Math.hypot(dx, dy), toP = Math.atan2(dy, dx), calm = P.dead || gt < graceUntil;
   if (rage && b.ph === 1) { b.ph = 2; b.atkCount = 0; shake = Math.max(shake, 6); spark(b.x, b.y - 14, 24, '#ff4d2a', 120, 0, TAU); sfxAt('screech', b.x, b.y); toast('¡La Araña se enfurece!'); }
   b.immune = b.state === 'cocoon' || b.state === 'cocoonIn';
   switch (b.state) {
     case 'chase':
       // La orientación sigue el desplazamiento y queda fija cuando se detiene o prepara un ataque.
-      if (d > 30) b.face = Math.atan2(dy, dx);
+      if (d > 30) { b.face = Math.atan2(dy, dx); b.anim += dt * 6; }
       if (calm) break;
       if (b.atkCount >= (b.ph === 1 ? 4 : 3) && !(b.ph === 1 ? b.c1 : b.c2)) { b.state = 'cocoonIn'; b.timer = .8; sfxAt('screech', b.x, b.y); break; }
       if (d < 38 && b.atkCd <= 0) { b.state = 'windup'; b.timer = rage ? .3 : .5; sfxAt('golemRise', b.x, b.y); break; }
@@ -3244,11 +3244,11 @@ function updateBoss(b, dt) {
       }
       break;
     case 'lungeWind':
-      b.timer -= dt; b.face = toP;
+      b.timer -= dt;
       if (b.timer <= 0) { b.state = 'lunge'; b.lt = 0; b.lAng = Math.atan2(P.y - b.y, P.x - b.x); b.lHit = false; sfxAt('screech', b.x, b.y); }
       break;
     case 'lunge': // se lanza a morder
-      b.lt += dt; b.face = b.lAng;
+      b.lt += dt; b.face = b.lAng; b.anim += dt * 6;
       moveEnt(b, Math.cos(b.lAng) * 230 * dt, Math.sin(b.lAng) * 230 * dt, b.r);
       if (!b.lHit && !P.dead && P.inv <= 0 && Math.hypot(P.x - b.x, P.y - b.y) < b.r + P.r + 6) { b.lHit = true; hurtPlayer(15, b.x, b.y, 300); sfxAt('bite', b.x, b.y); }
       if (b.lt >= .45 || b.lHit) { b.state = 'recover'; b.timer = .55; b.atkCount++; b.lungeCd = rage ? 2.5 : 4.5; }
@@ -3386,7 +3386,8 @@ function drawSpider(b) {
   if (spiderGrid) {
     const angle = ((b.face || 0) + TAU) % TAU;
     const direction = Math.round(angle / TAU * 8) & 7;
-    const frame = Math.floor((b.anim || 0) * 5) % spiderGrid.rows;
+    const moving = b.state === 'chase' && !P.dead && Math.hypot(P.x - b.x, P.y - b.y) > 22 || b.state === 'leap';
+    const frame = moving ? Math.floor((b.anim || 0) * 5) % spiderGrid.rows : 0;
     const cellW = spiderGrid.fw, cellH = spiderGrid.fh;
     const ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
     const scale = el ? 1.02 : 0.92;
@@ -3464,7 +3465,7 @@ function drawBossSpider(b) {
   const ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
   const angle = ((Number.isFinite(b.face) ? b.face : 0) + TAU) % TAU;
   const direction = Math.round(angle / TAU * 8) & 7;
-  const frame = Math.floor((b.anim || 0) * (b.state === 'chase' || b.state === 'lunge' ? 5 : 3)) & 7;
+  const frame = b.state === 'chase' || b.state === 'lunge' ? (Math.floor((b.anim || 0) * 5) & 7) : 0;
   const sheet = spriteSheets.spiderBoss;
   if (sheet.complete && sheet.naturalWidth >= 8 && sheet.naturalHeight >= 16) {
     const fw = sheet.naturalWidth / 8, fh = sheet.naturalHeight / 16;
