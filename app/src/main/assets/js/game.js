@@ -95,7 +95,8 @@ const spiderSheet = spriteSheets.spider;
 
 function drawBoarDirectionSprite(img, b, frame, width, height, flipX, flipY, strip) {
   if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) return false;
-  const fw = strip ? img.naturalWidth / 8 : img.naturalWidth;
+  const stripFrames = 12;
+  const fw = strip ? img.naturalWidth / stripFrames : img.naturalWidth;
   const fh = img.naturalHeight;
   if (!fw || !fh || (strip && Math.abs(fw - Math.round(fw)) > .01)) return false;
   const cx = Math.round(b.x), cy = Math.round(b.y - height / 2);
@@ -103,7 +104,7 @@ function drawBoarDirectionSprite(img, b, frame, width, height, flipX, flipY, str
   ctx.translate(cx, cy);
   ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(img, strip ? (frame % 8) * fw : 0, 0, fw, fh, -width / 2, -height / 2, width, height);
+  ctx.drawImage(img, strip ? (((frame % stripFrames) + stripFrames) % stripFrames) * fw : 0, 0, fw, fh, -width / 2, -height / 2, width, height);
   ctx.restore();
   return true;
 }
@@ -112,7 +113,7 @@ function drawBoarPixor(b) {
   const a = Number.isFinite(b.face) ? b.face : 0;
   const dx = Math.cos(a), dy = Math.sin(a);
   const ax = Math.abs(dx), ay = Math.abs(dy);
-  const frame = ((Math.floor((Number(b.anim) || 0) * 1.5) % 8) + 8) % 8;
+  const frame = ((Math.floor((Number(b.anim) || 0) * 1.5) % 12) + 12) % 12;
   if (!moving) {
     if (ay > ax * 1.15) return drawBoarDirectionSprite(boarSprites.idleUp, b, 0, 28, 28, false, dy > 0, false);
     return drawBoarDirectionSprite(boarSprites.idleRight, b, 0, 26, 28, dx < 0, false, false);
