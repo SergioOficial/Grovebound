@@ -58,20 +58,22 @@ jobs:
           name: grovebound-apk
           path: app/build/outputs/apk/release/grovebound.apk
           if-no-files-found: error
-      - name: Publish Grovebound 1.2.3 release
+      - name: Publish Grovebound 1.2.4 release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.3
+          tag_name: v1.2.4
           target_commitish: main
-          name: Grovebound 1.2.3
+          name: Grovebound 1.2.4
           body: |
-            Lanzamiento de Grovebound 1.2.3.
+            Lanzamiento de Grovebound 1.2.4.
 
             Novedades:
             - Icono oficial de Grovebound en Android.
             - Pantalla de juego adaptada a horizontal y pantalla completa.
-            - Mejoras recientes de sincronización LAN.
+            - Renderizado supersampleado para mejorar la nitidez en pantallas móviles.
+            - Inventario y créditos con desplazamiento y botón de salida siempre visible.
+            - Ajustes de interfaz para pantallas horizontales pequeñas.
 
             APK Android firmada: grovebound.apk
           prerelease: false
