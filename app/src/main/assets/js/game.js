@@ -6676,7 +6676,7 @@ $('lanCreate').addEventListener('click',()=>{
 $('lanStart').addEventListener('click',()=>{
  if(groveLan.role!=='host'||!window.GroveboundLan)return;
  if(window.GroveboundLan.startGame()){groveLan.started=true;groveLan.sendWorld();groveLanStatus('Partida iniciada.');}
- else groveLanStatus('Espera a que se una al menos otro jugador antes de iniciar.');
+ else groveLanStatus('No se pudo iniciar la partida. Comprueba que la sala siga abierta.');
 });
 $('lanLeave').addEventListener('click',()=>{if(window.GroveboundLan)window.GroveboundLan.disconnect();groveLan.connected=false;groveLan.role=null;groveLanShow('lanHome');});
 $('lanClose').addEventListener('click',()=>{$('lanPanel').classList.remove('on');if(window.GroveboundLan)window.GroveboundLan.disconnect();groveLan.connected=false;groveLan.remote=null;groveLan.players={};groveLan.role=null;});
