@@ -75,6 +75,9 @@ cv.width = V * RENDER_SCALE;
 cv.height = V * RENDER_SCALE;
 cv.style.imageRendering = 'auto';
 let ctx = cv.getContext('2d', { alpha: false });
+const spiderSheet = new Image();
+spiderSheet.src = 'pixor-library-spider-selout-48px-8-sides%20(1).png';
+
 const mainCtx = ctx;
 ctx.imageSmoothingEnabled = true;
 
@@ -3311,6 +3314,32 @@ function drawSpiderFx() {
   }
 }
 function drawSpider(b) {
+  const el = b.type === 'elite';
+  if (spiderSheet.complete && spiderSheet.naturalWidth >= 400 && spiderSheet.naturalHeight >= 768) {
+    const angle = ((b.face || 0) + TAU) % TAU;
+    const direction = Math.round(angle / TAU * 8) & 7;
+    const frame = Math.floor((b.anim || 0) * 5) & 7;
+    const cellW = 50, cellH = 48;
+    const ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
+    const scale = el ? 0.82 : 0.72;
+    const dw = Math.round(cellW * scale), dh = Math.round(cellH * scale);
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(spiderSheet, direction * cellW, frame * cellH, cellW, cellH,
+      ox - Math.round(dw / 2), oy - dh + 5, dw, dh);
+    ctx.restore();
+    if (b.flash > 0) {
+      ctx.globalAlpha = .35;
+      rect(ox - dw / 2, oy - dh + 5, dw, dh, '#ffffff');
+      ctx.globalAlpha = 1;
+    }
+    if (el && b.state === 'shootWind') {
+      ctx.globalAlpha = .7 + .3 * Math.sin(gt * 24);
+      circ(ctx, ox, oy - dh / 2, 4, '#8be35a');
+      ctx.globalAlpha = 1;
+    }
+    return;
+  }
   const oval = (x, y, rx, ry, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x, y, Math.max(1, rx), Math.max(1, ry), 0, 0, TAU); ctx.fill(); };
   const el = b.type === 'elite', ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
   const face = Math.cos(b.face || 0) >= 0 ? 1 : -1;
