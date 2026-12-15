@@ -1440,3 +1440,9 @@ html,body{
 .news-item small{display:block;color:#b9d8c0;font-size:11px;margin-bottom:7px}
 .news-item p{margin:0;color:#f2f0e4;font-size:13px;line-height:1.5;white-space:pre-wrap}
 #newsPanel .credits-note{line-height:1.45}
+
+/* Salas LAN: tarjetas táctiles y contraseña privada dentro del panel */
+.lan-room-card{display:flex;flex-direction:column;gap:6px;padding:10px;margin:8px 0;background:#17271d;border:1px solid #64794d;border-radius:6px;text-align:left}
+.lan-room-card p{margin:0}
+.lan-room-card .player-name-input{width:100%;box-sizing:border-box;margin:4px 0}
+#lanCreateView select{width:min(100%,280px);padding:10px;border:2px solid #6b805d;border-radius:5px;background:#101a14;color:#fff;font:700 15px var(--font)}
