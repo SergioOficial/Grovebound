@@ -70,12 +70,13 @@ const V = 240;
 let WW = 1600, WH = 1600;
 const cv = $('cv');
 // Render supersampleado: 3x la resolución lógica para suavizar la ampliación en móviles.
-const RENDER_SCALE = 3;
+const RENDER_SCALE = 4;
 cv.width = V * RENDER_SCALE;
 cv.height = V * RENDER_SCALE;
+cv.style.imageRendering = 'auto';
 let ctx = cv.getContext('2d', { alpha: false });
 const mainCtx = ctx;
-ctx.imageSmoothingEnabled = false;
+ctx.imageSmoothingEnabled = true;
 
 let TINT = null;
 function rect(x, y, w, h, c) { ctx.fillStyle = TINT || c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
@@ -6402,6 +6403,11 @@ if (nameField) {
 }
 $('mCredits').addEventListener('click', () => $('creditsPanel').classList.add('on'));
 $('creditsBack').addEventListener('click', () => $('creditsPanel').classList.remove('on'));
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' && e.key !== 'Backspace') return;
+  if ($('creditsPanel').classList.contains('on')) { $('creditsPanel').classList.remove('on'); e.preventDefault(); return; }
+  if ($('inv').classList.contains('on')) { closeInv(); e.preventDefault(); }
+});
 
 /* Grovebound LAN — mundo del anfitrión y perfiles separados */
 const groveLan = { connected:false, role:null, remote:null, lastSent:0, lastWorldSent:0, address:'', applyingWorld:false };
