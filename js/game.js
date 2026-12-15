@@ -6368,7 +6368,7 @@ function frame(now) {
 resetGame(); showMenu();
 requestAnimationFrame(t => { last = t; frame(t); });
 
-/* Grovebound v1.2.1: nombre y créditos */
+/* Grovebound v1.2.1: nombre de personaje y créditos */
 let groveCharacterName = 'Aventurero';
 try { groveCharacterName = localStorage.getItem('grovebound_player_name') || 'Aventurero'; } catch (_) {}
 const nameField = $('characterName');
@@ -6380,21 +6380,6 @@ if (nameField) {
   });
   nameField.addEventListener('change', () => { nameField.value = groveCharacterName; });
 }
-$('mCredits').addEventListener('click', () => { $('creditsPanel').classList.add('on'); });
-$('creditsBack').addEventListener('click', () => { $('creditsPanel').classList.remove('on'); });
+$('mCredits').addEventListener('click', () => $('creditsPanel').classList.add('on'));
+$('creditsBack').addEventListener('click', () => $('creditsPanel').classList.remove('on'));
 })();
-
-/* Grovebound v1.2.1: nombre y créditos */
-let groveCharacterName = 'Aventurero';
-try { groveCharacterName = localStorage.getItem('grovebound_player_name') || 'Aventurero'; } catch (_) {}
-const nameField = $('characterName');
-if (nameField) {
-  nameField.value = groveCharacterName;
-  nameField.addEventListener('input', () => {
-    groveCharacterName = nameField.value.trim().slice(0,18) || 'Aventurero';
-    try { localStorage.setItem('grovebound_player_name', groveCharacterName); } catch (_) {}
-  });
-  nameField.addEventListener('change', () => { nameField.value = groveCharacterName; });
-}
-$('mCredits').addEventListener('click', () => { $('creditsPanel').classList.add('on'); });
-$('creditsBack').addEventListener('click', () => { $('creditsPanel').classList.remove('on'); });
