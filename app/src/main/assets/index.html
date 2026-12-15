@@ -201,3 +201,77 @@
 <script src="js/game.js"></script>
 </body>
 </html>
+
+/* Grovebound 1.2.9 — navegación y scroll táctil consistente en todos los paneles */
+#creditsPanel, #lanPanel, #charUI, #shop, #mapView, #chest, #inv, #overlay {
+  box-sizing:border-box;
+  overscroll-behavior:contain;
+}
+#creditsPanel, #lanPanel, #charUI {
+  overflow:hidden;
+  padding: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+}
+#creditsPanel .credits-card, #lanPanel .credits-card, #charUI .invCard,
+#shop .invCard, #mapView .invCard, #chest .invCard, #inv .invCard,
+#overlay .card {
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+  scrollbar-width:thin;
+  scroll-padding-block:12px 76px;
+}
+#creditsPanel .credits-card > *, #lanPanel .credits-card > *,
+#charUI .invCard > *, #shop .invCard > *, #mapView .invCard > *,
+#chest .invCard > *, #inv .invCard > *, #overlay .card > * {
+  flex-shrink:0;
+}
+#creditsPanel .credits-card img { max-width:100%; height:auto; object-fit:contain; }
+#creditsBack, #lanClose, #cDone, #shClose, #mapClose, #chClose, #invClose,
+#slotBack, #optBack, #bestBack, #qClose, #runeClose,
+#dnNo, #dsNo, #cfCancel, #lcNo, #exNo {
+  position:sticky;
+  bottom:0;
+  z-index:12;
+  flex:0 0 auto;
+  min-height:48px;
+  margin-top:10px;
+  margin-bottom:4px;
+  touch-action:manipulation;
+}
+#creditsBack, #lanClose, #cDone { width:100%; }
+#creditsPanel .credits-card h2, #lanPanel .credits-card h2,
+#charUI .invCard h2, #shop .invCard h2, #mapView .invCard h2,
+#chest .invCard h2 {
+  position:sticky;
+  top:0;
+  z-index:8;
+  flex:0 0 auto;
+}
+#charUI .crow { flex:0 0 auto; flex-wrap:wrap; }
+#charUI .crow > div { min-width:0; flex-wrap:wrap; }
+#invBody, #shBody, #slotList, #bestGrid, #qList, #invDetail,
+#skTree, #upGrid {
+  min-height:0;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#creditsPanel .credits-card *, #lanPanel .credits-card *,
+#charUI .invCard *, #shop .invCard *, #mapView .invCard *,
+#chest .invCard *, #inv .invCard * { touch-action:pan-y; }
+#creditsPanel input, #lanPanel input, #charUI input { touch-action:auto; }
+@media (orientation:landscape) and (max-height:600px) {
+  #creditsPanel .credits-card, #lanPanel .credits-card, #charUI .invCard,
+  #shop .invCard, #mapView .invCard, #chest .invCard, #inv .invCard,
+  #overlay .card {
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 10px);
+    padding:10px 14px;
+  }
+  #creditsPanel .credits-portrait { max-height:22dvh; width:auto; }
+}
