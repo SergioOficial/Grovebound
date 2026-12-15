@@ -3434,23 +3434,23 @@ function drawSpiderFx() {
 }
 function drawSpider(b) {
   const el = b.type === 'elite';
-  const spiderGrid = getSpriteFrameSize(spiderSheet, 8, 16);
+  /* La araña élite usa su hoja roja desde el primer fotograma; nunca se tiñe
+     la araña normal al perder vida. Ambas hojas conservan las mismas 8×16 celdas. */
+  const sheet = el ? spriteSheets.spiderBoss : spiderSheet;
+  const spiderGrid = getSpriteFrameSize(sheet, 8, 16);
   if (spiderGrid) {
-    const angle = ((b.face || 0) + TAU) % TAU;
-    const horizontal = Math.abs(Math.cos(angle)) >= .72;
-    const direction = horizontal ? (Math.cos(angle) >= 0 ? 0 : 4) : (Math.round(angle / TAU * 8) & 7);
-    const moving = b.state === 'chase' && !P.dead && Math.hypot(P.x - b.x, P.y - b.y) > 22 || b.state === 'leap';
-    const frame = moving ? Math.floor((b.anim || 0) * 5) % spiderGrid.rows : 0;
+    const angle = ((Number.isFinite(b.face) ? b.face : 0) + TAU) % TAU;
+    const direction = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
+    const moving = (b.state === 'chase' && !P.dead && Math.hypot(P.x - b.x, P.y - b.y) > 22) || b.state === 'leap';
+    const frame = moving ? Math.floor((Number(b.anim) || 0) * 5) % spiderGrid.rows : 0;
     const cellW = spiderGrid.fw, cellH = spiderGrid.fh;
     const ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
     const scale = el ? 1.02 : 0.92;
     const dw = Math.round(cellW * scale), dh = Math.round(cellH * scale);
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    if (b.hp > 0 && b.max > 0 && b.hp / b.max <= 0.25) ctx.filter = 'sepia(1) saturate(8) hue-rotate(315deg)';
-    ctx.drawImage(spiderSheet, direction * cellW, frame * cellH, cellW, cellH,
+    ctx.drawImage(sheet, direction * cellW, frame * cellH, cellW, cellH,
       ox - Math.round(dw / 2), oy - dh + 5, dw, dh);
-    ctx.filter = 'none';
     ctx.restore();
     if (b.flash > 0) {
       ctx.globalAlpha = .35;
