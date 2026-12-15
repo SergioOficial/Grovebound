@@ -701,6 +701,46 @@ const endJoy = e => { if (e.pointerId === joyId) clearJoy(); };
 zone.addEventListener('pointerup', endJoy);
 zone.addEventListener('pointercancel', endJoy);
 
+
+/* Grovebound 1.4.0 — panel de seis direcciones */
+const moveModeButton = $('moveMode');
+const directionPad = $('directionPad');
+const directionHeld = new Set();
+const directionVectors = {
+  'up-left':[-1,-1],up:[0,-1],'up-right':[1,-1],
+  'down-left':[-1,1],down:[0,1],'down-right':[1,1]
+};
+function refreshDirectionInput(){
+  let x=0,y=0;
+  for(const key of directionHeld){const v=directionVectors[key];if(v){x+=v[0];y+=v[1];}}
+  const mag=Math.hypot(x,y);
+  if(mag){J.x=x/mag;J.y=y/mag;J.mag=1;J.run=false;}
+  else if(!joyId){J.x=J.y=J.mag=0;J.run=false;}
+}
+function setMoveMode(mode){
+  const arrows=mode==='arrows';
+  $('controls').classList.toggle('dpad-active',arrows);
+  moveModeButton.textContent=arrows?'Joystick':'Flechas';
+  moveModeButton.setAttribute('aria-label',arrows?'Usar joystick':'Usar flechas');
+  try{localStorage.setItem('grovebound_move_mode',arrows?'arrows':'joystick');}catch(_){}
+  directionHeld.clear();directionPad.querySelectorAll('button').forEach(b=>b.classList.remove('down'));
+  if(arrows)clearJoy();else refreshDirectionInput();
+}
+moveModeButton.addEventListener('click',()=>setMoveMode($('controls').classList.contains('dpad-active')?'joystick':'arrows'));
+directionPad.querySelectorAll('button[data-dir]').forEach(button=>{
+  const key=button.dataset.dir;
+  const release=()=>{directionHeld.delete(key);button.classList.remove('down');refreshDirectionInput();};
+  button.addEventListener('pointerdown',e=>{
+    e.preventDefault();e.stopPropagation();
+    try{button.setPointerCapture(e.pointerId);}catch(_){}
+    directionHeld.add(key);button.classList.add('down');refreshDirectionInput();
+  });
+  button.addEventListener('pointerup',release);
+  button.addEventListener('pointercancel',release);
+  button.addEventListener('lostpointercapture',release);
+});
+try{setMoveMode(localStorage.getItem('grovebound_move_mode')==='arrows'?'arrows':'joystick');}catch(_){setMoveMode('joystick');}
+
 function bindBtn(el, down, up) {
   const end = () => { if (el.classList.contains('down')) { el.classList.remove('down'); up && up(); } };
   el.addEventListener('pointerdown', e => {

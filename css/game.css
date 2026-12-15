@@ -1305,3 +1305,46 @@ html,body{
 @media (max-height:560px) {
   #invX { width:31px; height:31px; min-width:31px; font-size:22px; }
 }
+
+/* Grovebound 1.4.0 — controles alternativos y orientación adaptable */
+#moveMode{
+  position:absolute;z-index:4;left:8px;top:8px;min-width:94px;height:30px;
+  border:1px solid rgba(255,255,255,.22);border-radius:9px;
+  color:#f2f0e4;background:linear-gradient(145deg,#405b48,#1b3023);
+  box-shadow:0 3px 0 #080e0a,inset 0 1px 0 rgba(255,255,255,.18);
+  font:800 11px var(--font);letter-spacing:.3px;padding:0 9px;
+}
+#directionPad{
+  display:none;position:absolute;left:7px;bottom:10px;width:102px;
+  grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,38px);
+  gap:5px;z-index:3;
+}
+#directionPad button{
+  border:1px solid #647c61;border-radius:9px;
+  color:#f5f3e8;font:900 21px/1 var(--font);
+  background:linear-gradient(145deg,#405d48,#1b3024);
+  box-shadow:0 3px 0 #080e0a,inset 0 1px 0 rgba(255,255,255,.2);
+  text-shadow:0 1px 2px #000;
+}
+#directionPad button.down{
+  transform:translateY(2px);filter:brightness(1.45);
+  box-shadow:0 1px 0 #080e0a,inset 0 0 0 2px #ffd23f;
+}
+#controls.dpad-active #joyZone{display:none}
+#controls.dpad-active #directionPad{display:grid}
+#controls.dpad-active #moveMode{background:linear-gradient(145deg,#755b35,#45321c);border-color:#c9a36a}
+@media (orientation:landscape) and (min-width:560px){
+  #app{flex-direction:row;align-items:stretch;--s:min(var(--vh),calc(100vw - 300px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+  #stage{width:var(--s);height:var(--s);margin:auto;flex:none}
+  #controls{width:300px;height:100%;flex:none;border-top:0;border-left:3px solid #26382c;padding:0}
+  #joyZone{width:112px;height:100%}
+  #moveMode{left:8px;top:8px}
+  #directionPad{left:5px;bottom:12px;width:102px}
+  #pad{right:7px;bottom:10px;width:184px;gap:8px 5px}
+}
+@media (orientation:landscape) and (max-height:430px){
+  #directionPad{grid-template-rows:repeat(2,32px);width:90px;gap:4px}
+  #directionPad button{font-size:18px}
+  #pad{transform:scale(.88);transform-origin:bottom right}
+  #moveMode{height:26px;font-size:10px}
+}
