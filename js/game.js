@@ -6610,7 +6610,7 @@ function frame(now) {
   if (wasPaused && !paused) { mountLock = .45; unpausedAt = performance.now(); atkBuf = 0; dashBuf = 0; heldA = false; } wasPaused = paused;
   stepFx(dtR); render(); updateHUD(dtR);
   if (groveLan.connected && now - groveLan.lastSent > 100) { groveLan.lastSent = now; groveLan.sendPlayer(); }
-  if (groveLan.connected && groveLan.role === 'host' && now - groveLan.lastWorldSent > 1800) { groveLan.lastWorldSent = now; groveLan.sendWorld(); }
+  if (groveLan.connected && groveLan.started && groveLan.role === 'host' && now - groveLan.lastWorldSent > 1800) { groveLan.lastWorldSent = now; groveLan.sendWorld(); }
   requestAnimationFrame(frame);
 }
 resetGame(); showMenu();
@@ -6707,8 +6707,7 @@ $('lanCreate').addEventListener('click',()=>{
 });
 $('lanStart').addEventListener('click',()=>{
  if(groveLan.role!=='host'||!window.GroveboundLan)return;
- groveLan.sendWorld();
- if(window.GroveboundLan.startGame()){groveLan.started=true;groveLanStatus('Partida iniciada.');}
+ if(window.GroveboundLan.startGame()){groveLan.started=true;groveLan.sendWorld();groveLanStatus('Partida iniciada.');}
 });
 $('lanLeave').addEventListener('click',()=>{if(window.GroveboundLan)window.GroveboundLan.disconnect();groveLan.connected=false;groveLan.role=null;groveLanShow('lanHome');});
 $('lanClose').addEventListener('click',()=>{$('lanPanel').classList.remove('on');if(window.GroveboundLan)window.GroveboundLan.disconnect();groveLan.connected=false;groveLan.remote=null;groveLan.players={};groveLan.role=null;});
