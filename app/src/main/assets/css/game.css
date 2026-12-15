@@ -1405,3 +1405,29 @@ html,body{
   #pad{right:7px;bottom:6px;width:174px;gap:5px 4px}
   #moveMode{height:26px;font-size:10px}
 }
+
+
+/* Grovebound 1.4.3 — distribución ergonómica de controles en horizontal */
+@media (orientation:landscape) and (min-width:560px){
+  #controls #pad{
+    position:static;
+    display:contents;
+  }
+  #controls #bQ{position:absolute;top:12px;right:12px;left:auto;bottom:auto}
+  #controls #bH1{position:absolute;top:66px;right:94px;left:auto;bottom:auto}
+  #controls #bH2{position:absolute;top:66px;right:50px;left:auto;bottom:auto}
+  #controls #bH3{position:absolute;top:66px;right:6px;left:auto;bottom:auto}
+  #controls #bInv{position:absolute;right:12px;bottom:76px;left:auto;top:auto}
+  #controls #bD{position:absolute;right:78px;bottom:12px;left:auto;top:auto}
+  #controls #bA{position:absolute;right:12px;bottom:12px;left:auto;top:auto}
+  #controls #directionPad{top:auto;bottom:14px;left:12px}
+  #controls #moveMode{top:12px;left:12px}
+}
+@media (orientation:landscape) and (min-width:560px) and (max-height:430px){
+  #controls #bQ{top:8px;right:8px}
+  #controls #bH1,#controls #bH2,#controls #bH3{top:54px}
+  #controls #bInv{bottom:62px;right:8px}
+  #controls #bD{bottom:8px;right:66px}
+  #controls #bA{bottom:8px;right:8px}
+  #controls #directionPad{bottom:8px;left:8px}
+}
