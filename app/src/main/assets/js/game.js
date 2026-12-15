@@ -484,6 +484,41 @@ MAPS.forest = newMap(1600, 1600, [18, 1582, 46, 1588]); useMap(MAPS.forest);
   curMap.touch.push({ id: 'ritualF', x: 1010, y: 230, r: 22, armed: true, noDash: true, fn: () => stepRitual('forest') });
   decor.length = 0;
   for (let i = 0; i < 480; i++) decor.push({ x: (r() * WW) | 0, y: (r() * WH) | 0, t: (r() * 7) | 0 });
+
+/* Grovebound LAN beta — presencia y movimiento local por Wi-Fi */
+const groveLan = { connected:false, role:null, remote:null, lastSent:0, address:'' };
+function groveLanStatus(message){ const el=$('lanStatus'); if(el) el.textContent=message; }
+function groveLanSend(message){ try { return !!(window.GroveboundLan && window.GroveboundLan.send(JSON.stringify(message))); } catch(_){ return false; } }
+groveLan.sendPlayer = function(){
+  groveLanSend({type:'player',player:{name:groveCharacterName||'Aventurero',x:P.x,y:P.y,ang:P.ang,anim:Math.floor(P.anim)&1,moving:!P.mount&&P.speed>8&&P.dashT<=0,zone:curZone,appearance:{skin:APPEAR.skin,hair:APPEAR.hair,cloth:APPEAR.cloth,style:APPEAR.style}}});
+};
+window.GroveLan = {
+  receive(raw){
+    let msg; try { msg=typeof raw==='string'?JSON.parse(raw):raw; } catch(_){ return; }
+    if(msg.type==='connected'){ groveLan.connected=true; groveLanStatus('Conectado. Sincronizando personajes…'); groveLan.sendPlayer(); return; }
+    if(msg.type==='disconnected'){ groveLan.connected=false; groveLan.remote=null; groveLanStatus('Conexión cerrada.'); return; }
+    if(msg.type==='player' && msg.player){ groveLan.remote=msg.player; groveLanStatus('Conectado con '+String(msg.player.name||'jugador').slice(0,18)); }
+  }
+};
+$('mLan').addEventListener('click',()=>{$('lanPanel').classList.add('on');});
+$('lanClose').addEventListener('click',()=>{$('lanPanel').classList.remove('on');if(window.GroveboundLan)window.GroveboundLan.disconnect();groveLan.connected=false;groveLan.remote=null;});
+$('lanHost').addEventListener('click',()=>{
+  if(!window.GroveboundLan){groveLanStatus('El modo LAN requiere la APK Android.');return;}
+  const address=window.GroveboundLan.startHost();
+  if(String(address).startsWith('ERROR')){groveLanStatus(String(address));return;}
+  groveLan.role='host';groveLan.address=address;
+  $('lanAddress').textContent='Comparte esta dirección: '+address;
+  groveLanStatus('Mundo abierto en el puerto 47777. Esperando al invitado…');
+});
+$('lanJoin').addEventListener('click',()=>{
+  if(!window.GroveboundLan){groveLanStatus('El modo LAN requiere la APK Android.');return;}
+  const ip=$('lanIp').value.trim();
+  if(!ip){groveLanStatus('Escribe la IP del dispositivo creador.');return;}
+  const result=window.GroveboundLan.joinHost(ip);
+  if(String(result).startsWith('ERROR')){groveLanStatus(String(result));return;}
+  groveLan.role='guest';groveLan.connected=true;groveLanStatus('Conectando a '+ip+':47777…');groveLan.sendPlayer();
+});
+
 })();
 
 const FLOWER = ['#ffffff', '#ffe14d', '#ff8fc2', '#b7a3ff'];
@@ -3636,6 +3671,7 @@ function render() {
   for (const b of boars) vis.push({ k: 'b', y: b.y, o: b });
   for (const it of items) vis.push({ k: 'i', y: it.y, o: it });
   vis.push({ k: 'p', y: P.y, o: P });
+  if (groveLan.connected && groveLan.remote && groveLan.remote.zone === curZone) vis.push({ k: 'remote', y: groveLan.remote.y, o: groveLan.remote });
   if (curZone === 'forest' && (alchStage === 1 || alchWalking)) vis.push({ k: 'n', y: ALCH.y, o: ALCH });
   if (mountEnt) vis.push({ k: 'n', y: mountEnt.y, o: mountEnt });
   if (P.mount) { RIDE.x = P.x; RIDE.y = P.y; vis.push({ k: 'n', y: P.y - .2, o: RIDE }); }
@@ -3647,6 +3683,7 @@ function render() {
     else if (v.k === 'b') { if (!v.o.dying) shadow(v.o.x, v.o.y, v.o.type === 'golem' ? 30 : v.o.type === 'bat' ? 10 : v.o.type === 'frog' ? 14 : v.o.type === 'snake' ? 16 : v.o.type === 'bandit' ? 14 : v.o.type === 'rat' ? 12 : v.o.type === 'wolf' ? 16 : v.o.type === 'meteor' ? 9 : v.o.type === 'fireel' ? 12 : v.o.type === 'obsgolem' ? 24 : v.o.type === 'titan' ? 40 : v.o.type === 'crystal' ? 10 : v.o.type === 'vamp' ? 18 : v.o.type === 'kraken' ? 26 : v.o.type === 'wizard' ? 22 : v.o.type === 'shark' ? 14 : (v.o.type === 'puffer' || v.o.type === 'squid' || v.o.type === 'crab') ? 8 : (v.o.type === 'spectre' || v.o.type === 'darkspectre') ? 10 : 26); }
     else if (v.k === 'i') shadow(v.o.x, v.o.y, 8);
     else if (v.k === 'n') shadow(v.o.x, v.o.y, v.o.sw || 12);
+    else if (v.k === 'remote') shadow(v.o.x, v.o.y, 12);
     else shadow(P.x, P.y, 12);
   }
   // fantasmas del dash
@@ -3683,6 +3720,13 @@ function render() {
       } else {
         TINT = b.flash > 0 ? '#ffffff' : null; drawBoar(b); TINT = null;
       }
+    } else if (v.k === 'remote') {
+      const old = { skin: APPEAR.skin, hair: APPEAR.hair, cloth: APPEAR.cloth, style: APPEAR.style };
+      Object.assign(APPEAR, v.o.appearance || {});
+      drawPlayer(v.o.x, v.o.y, v.o.ang || 0, v.o.anim || 0, !!v.o.moving, true);
+      Object.assign(APPEAR, old);
+      ctx.save(); ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 2; ctx.strokeStyle = '#101a14'; ctx.fillStyle = '#ffffff';
+      const tag = String(v.o.name || 'Invitado').slice(0,18); ctx.strokeText(tag, v.o.x, v.o.y - 27); ctx.fillText(tag, v.o.x, v.o.y - 27); ctx.restore();
     } else {
       if (P.hurtT > 0 && (Math.floor(gt * 16) & 1)) ctx.globalAlpha = .35;
       if (P.dead) ctx.globalAlpha = .6;
@@ -4346,7 +4390,7 @@ function snapshot() {
   const fb = curZone === 'forest' ? { boars, items } : store.forest;
   const en = o => ({ type: o.type, x: o.x, y: o.y, hp: o.hp });
   return {
-    v: 4, t: Date.now(), lvl: P.lvl, zone: curZone,
+    v: 4, t: Date.now(), name: groveCharacterName, lvl: P.lvl, zone: curZone,
     P: { x: P.x, y: P.y, hp: P.hp, xp: P.xp, sp: P.sp, ang: P.ang },
     inv: inv.map(s => s ? { id: s.id, n: s.n, dur: s.dur } : null), chest: chestInv.map(s => s ? { id: s.id, n: s.n, dur: s.dur } : null),
     chestOpened, gold, equip: equip.map(s => s ? { id: s.id, dur: s.dur } : null), elder: { met: elderMet, idx: elderIdx }, house: curHouse,
@@ -4368,6 +4412,7 @@ function saveGame(n) {
 const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
 function loadGame(n) {
   const d = readSlot(n); if (!d) return false;
+  if (typeof d.name === 'string') { groveCharacterName = d.name.slice(0,18); try { localStorage.setItem('grovebound_player_name', groveCharacterName); } catch (_) {} const nameEl = $('characterName'); if (nameEl) nameEl.value = groveCharacterName; }
   resetGame();
   try {
     sk = {}; let refund = 0;
@@ -6363,6 +6408,7 @@ function frame(now) {
   }
   if (wasPaused && !paused) { mountLock = .45; unpausedAt = performance.now(); atkBuf = 0; dashBuf = 0; heldA = false; } wasPaused = paused;
   stepFx(dtR); render(); updateHUD(dtR);
+  if (groveLan.connected && now - groveLan.lastSent > 100) { groveLan.lastSent = now; groveLan.sendPlayer(); }
   requestAnimationFrame(frame);
 }
 resetGame(); showMenu();
