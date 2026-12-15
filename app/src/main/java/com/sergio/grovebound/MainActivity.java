@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
     JSONObject o=new JSONObject();try{o.put("type","lobby");o.put("host",true);o.put("players",clients.size()+1);o.put("maxPlayers",maxPlayers);o.put("private",roomPrivate);o.put("started",gameStarted);o.put("name",roomName);}catch(Exception ignored){}return o;
   }
   private void broadcast(String line){for(Client c:clients)c.write(line);dispatch(line);}
+  private void relayFrom(Client source,String line){for(Client target:clients)if(target!=source)target.write(line);dispatch(line);}
   private void broadcastLobby(){broadcast(lobby().toString());}
   private void closeRoom(){
     hosting=false;gameStarted=false;
@@ -76,7 +77,7 @@ public class MainActivity extends Activity {
       broadcastLobby();
       if(gameStarted)c.write("{\"type\":\"gameStart\"}");
       String line;while(c.alive&&(line=in.readLine())!=null){if(line.length()>250000)continue;JSONObject msg=new JSONObject(line);String type=msg.optString("type","");
-        if("player".equals(type)||"hello".equals(type)||"world".equals(type)){broadcast(line);}
+        if("player".equals(type)||"hello".equals(type)||"world".equals(type)){relayFrom(c,line);}
       }
     }catch(Exception ignored){}finally{if(c!=null)c.close();else try{socket.close();}catch(Exception ignored){}}
   }
@@ -110,7 +111,7 @@ public class MainActivity extends Activity {
     }
     @JavascriptInterface public boolean send(String message){
       try{if(message==null||message.length()>250000)return false;
-        if(hosting){JSONObject o=new JSONObject(message);String t=o.optString("type");if("world".equals(t)||"player".equals(t)||"hello".equals(t)){broadcast(message);return true;}return false;}
+        if(hosting){JSONObject o=new JSONObject(message);String t=o.optString("type");if("world".equals(t)||"player".equals(t)||"hello".equals(t)){for(Client target:clients)target.write(message);return true;}return false;}
         return activeClient!=null&&activeClient.write(message);
       }catch(Exception e){return false;}
     }
