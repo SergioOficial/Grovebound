@@ -3869,7 +3869,7 @@ function render() {
   for (const b of boars) vis.push({ k: 'b', y: b.y, o: b });
   for (const it of items) vis.push({ k: 'i', y: it.y, o: it });
   vis.push({ k: 'p', y: P.y, o: P });
-  if (groveLan.connected && groveLan.remote && groveLan.remote.zone === curZone) vis.push({ k: 'remote', y: groveLan.remote.y, o: groveLan.remote });
+  if (groveLan.connected) for (const player of Object.values(groveLan.players)) if (player && player.zone === curZone) vis.push({ k: 'remote', y: player.y, o: player });
   if (curZone === 'forest' && (alchStage === 1 || alchWalking)) vis.push({ k: 'n', y: ALCH.y, o: ALCH });
   if (mountEnt) vis.push({ k: 'n', y: mountEnt.y, o: mountEnt });
   if (P.mount) { RIDE.x = P.x; RIDE.y = P.y; vis.push({ k: 'n', y: P.y - .2, o: RIDE }); }
@@ -6647,7 +6647,7 @@ window.GroveboundHandleBack = function(){
 };
 
 /* Grovebound LAN 1.4.3 — salas locales públicas/privadas y varios clientes. */
-const groveLan={connected:false,role:null,remote:null,address:'',applyingWorld:false,rooms:[],started:false};
+const groveLan={connected:false,role:null,remote:null,players:{},address:'',applyingWorld:false,rooms:[],started:false};
 function groveLanStatus(message){const el=$('lanStatus');if(el)el.textContent=message;}
 function groveLanSend(message){try{return !!(window.GroveboundLan&&window.GroveboundLan.send(JSON.stringify(message)));}catch(_){return false;}}
 function groveLanShow(view){['lanHome','lanCreateView','lanJoinView','lanLobbyView'].forEach(id=>$(id).classList.toggle('hidden',id!==view));}
@@ -6666,7 +6666,7 @@ function groveLanRenderRooms(rooms){
   });box.appendChild(b);
  });
 }
-groveLan.sendPlayer=function(){groveLanSend({type:'player',player:{name:groveCharacterName||'Aventurero',x:P.x,y:P.y,ang:P.ang,anim:Math.floor(P.anim)&1,moving:!P.mount&&P.speed>8&&P.dashT<=0,zone:curZone,appearance:{skin:APPEAR.skin,hair:APPEAR.hair,cloth:APPEAR.cloth,style:APPEAR.style}}});};
+groveLan.sendPlayer=function(){groveLanSend({type:'player',player:{id:groveCharacterName||'Aventurero',name:groveCharacterName||'Aventurero',x:P.x,y:P.y,ang:P.ang,anim:Math.floor(P.anim)&1,moving:!P.mount&&P.speed>8&&P.dashT<=0,zone:curZone,appearance:{skin:APPEAR.skin,hair:APPEAR.hair,cloth:APPEAR.cloth,style:APPEAR.style}}});};
 groveLan.sendWorld=function(){if(!groveLan.connected||groveLan.role!=='host'||typeof snapshot!=='function')return false;return groveLanSend({type:'world',state:snapshot()});};
 groveLan.applyWorld=function(state){
  if(groveLan.role!=='guest'||!state||typeof state.lvl!=='number'||groveLan.applyingWorld)return;
@@ -6681,9 +6681,9 @@ window.GroveLan={receive(raw){
  if(msg.type==='rejected'){groveLanStatus(msg.reason||'No se pudo entrar.');if(window.GroveboundLan)window.GroveboundLan.disconnect();return;}
  if(msg.type==='lobby'){groveLanShow('lanLobbyView');$('lanLobbyTitle').textContent=msg.name||'Sala LAN';$('lanPlayers').textContent='Jugadores: '+msg.players+'/'+msg.maxPlayers+(msg.private?' · Privada':' · Pública');if(groveLan.role==='host')$('lanHostControls').classList.remove('hidden');return;}
  if(msg.type==='gameStart'){groveLan.started=true;if(groveLan.role==='guest'&&!groveLan.applyingWorld){groveLanStatus('¡El anfitrión ha iniciado la partida!');}else groveLanStatus('Partida iniciada.');return;}
- if(msg.type==='disconnected'){groveLan.connected=false;groveLan.remote=null;groveLanStatus('Conexión cerrada.');return;}
+ if(msg.type==='disconnected'){groveLan.connected=false;groveLan.remote=null;groveLan.players={};groveLanStatus('Conexión cerrada.');return;}
  if(msg.type==='world'&&groveLan.role==='guest'){groveLan.applyWorld(msg.state);return;}
- if(msg.type==='player'&&msg.player){groveLan.remote=msg.player;groveLanStatus('Conectado con '+String(msg.player.name||'jugador').slice(0,18));}
+ if(msg.type==='player'&&msg.player){const id=String(msg.player.id||msg.player.name||'jugador').slice(0,32);groveLan.players[id]=msg.player;groveLan.remote=msg.player;groveLanStatus('Jugadores conectados: '+Object.keys(groveLan.players).length);}
 }};
 $('mLan').addEventListener('click',()=>{$('lanPanel').classList.add('on');groveLanShow('lanHome');});
 $('lanShowCreate').addEventListener('click',()=>groveLanShow('lanCreateView'));
@@ -6710,7 +6710,7 @@ $('lanStart').addEventListener('click',()=>{
  if(window.GroveboundLan.startGame()){groveLan.started=true;groveLanStatus('Partida iniciada.');}
 });
 $('lanLeave').addEventListener('click',()=>{if(window.GroveboundLan)window.GroveboundLan.disconnect();groveLan.connected=false;groveLan.role=null;groveLanShow('lanHome');});
-$('lanClose').addEventListener('click',()=>{$('lanPanel').classList.remove('on');if(window.GroveboundLan)window.GroveboundLan.disconnect();groveLan.connected=false;groveLan.remote=null;groveLan.role=null;});
+$('lanClose').addEventListener('click',()=>{$('lanPanel').classList.remove('on');if(window.GroveboundLan)window.GroveboundLan.disconnect();groveLan.connected=false;groveLan.remote=null;groveLan.players={};groveLan.role=null;});
 
 /* Centro de noticias: actualización remota y caché persistente para uso sin conexión. */
 const GROVE_NEWS_URL = 'https://raw.githubusercontent.com/SergioOficial/Grovebound/main/noticias.json';
