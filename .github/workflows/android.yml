@@ -2,7 +2,6 @@ name: Grovebound Android APK
 on:
   push:
     branches: [ main ]
-    tags: [ 'v*' ]
   workflow_dispatch:
 permissions:
   contents: write
@@ -54,15 +53,15 @@ jobs:
           name: grovebound-apk
           path: app/build/outputs/apk/release/grovebound.apk
           if-no-files-found: error
-      - name: Publish versioned Grovebound release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish Grovebound 1.2.2 release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: v1.2.2
           target_commitish: main
-          name: Grovebound ${{ github.ref_name }}
+          name: Grovebound 1.2.2
           body: |
-            Lanzamiento de Grovebound ${{ github.ref_name }}.
+            Lanzamiento de Grovebound 1.2.2.
 
             Novedades:
             - Icono oficial de Grovebound en Android.
