@@ -3294,12 +3294,53 @@ function drawSpiderFx() {
 }
 function drawSpider(b) {
   const el = b.type === 'elite', ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
-  const BD = el ? '#7a2a2a' : '#2b2733', BL = el ? '#b04040' : '#443d52', LG = el ? '#5a1c1c' : '#1d1a24', EY = el ? '#ffd23f' : '#ff4d4d', w = Math.floor(b.anim) & 1, e = el ? 1 : 0;
+  const face = Math.cos(b.face || 0) >= 0 ? 1 : -1;
+  const phase = (b.anim || 0) * (b.state === 'leap' ? 1.8 : 1);
+  const step = Math.sin(phase), lift = Math.abs(Math.sin(phase)) > .45 ? 1 : 0;
   const wind = b.state === 'biteWind' || b.state === 'shootWind' || b.state === 'leapwind';
-  for (let i = 0; i < 4; i++) { const o = ((i + w) & 1) ? 1 : 0; rect(ox - 10 - e, oy - 8 + i * 2 - o - (wind ? 1 : 0), 6 + e, 1, LG); rect(ox + 4, oy - 8 + i * 2 + o - (wind ? 1 : 0), 6 + e, 1, LG); }
-  rect(ox - 5, oy - 8, 10, 7 + e, BD); rect(ox - 4, oy - 9, 8, 2, BL);
-  rect(ox - 3, oy - 11 - e, 6, 4, BD); rect(ox - 2, oy - 10 - e, 1, 1, wind ? '#ffffff' : EY); rect(ox + 1, oy - 10 - e, 1, 1, wind ? '#ffffff' : EY);
-  if (el) { rect(ox - 1, oy - 6, 2, 2, '#ffd23f'); rect(ox - 3, oy - 3, 6, 1, '#7a1a1a'); }
+  const hurt = b.flash > 0, crouch = wind ? 2 : b.state === 'recover' ? 1 : 0;
+  const shell = el ? '#782d35' : '#282638', shellLight = el ? '#c45b62' : '#514b69';
+  const shellDark = el ? '#3d1721' : '#171724', leg = el ? '#4b202a' : '#171722';
+  const glow = el ? '#ffd45b' : '#ff6477', eye = hurt ? '#ffffff' : glow;
+  const bodyY = oy - crouch + (b.state === 'leap' ? -2 : 0);
+  // Abdomen grande con placas y reflejos.
+  ctx.globalAlpha = .22; circ(ctx, ox - face * 2, oy + 1, el ? 12 : 9, '#000000'); ctx.globalAlpha = 1;
+  ell(ox - face * 2, bodyY - 6, el ? 10 : 8, el ? 7 : 6, shellDark);
+  ell(ox - face * 2, bodyY - 7, el ? 9 : 7, el ? 6 : 5, shell);
+  rect(ox - face * 5 - 1, bodyY - 10, 5, 2, shellLight);
+  rect(ox - face * 3 - 2, bodyY - 7, 3, 2, el ? '#e18a7b' : '#77718e');
+  // Ocho patas articuladas: segmentos superiores e inferiores alternan al caminar.
+  for (let i = 0; i < 4; i++) {
+    const row = i * 2, swing = ((i & 1) ? -step : step) * (b.state === 'leap' ? 2 : 1.5);
+    const y = bodyY - 8 + row * 1.35 + (i % 2 ? lift : 0);
+    const side = i < 2 ? -1 : 1, sx = ox + side * (5 + (i % 2) * 2);
+    const reach = 5 + i * 1.5, kneeX = sx + side * (reach + swing);
+    const kneeY = y - 2 + (i % 2 ? swing : -swing);
+    const footX = kneeX + side * (4 + i * .5), footY = y + 2 + (wind ? -2 : 0);
+    rect(Math.min(sx, kneeX), Math.round(y), Math.max(2, Math.abs(kneeX - sx) + 1), 2, leg);
+    rect(Math.round(kneeX), Math.round(kneeY), Math.max(2, Math.abs(footX - kneeX) + 1), 2, leg);
+    rect(Math.round(footX - side), Math.round(footY), 2, 1, shellLight);
+    rect(Math.round(kneeX - side), Math.round(kneeY - 1), 2, 1, shellLight);
+  }
+  // Cefalotórax y cabeza.
+  ell(ox + face * 4, bodyY - 7, el ? 7 : 6, 5, shellDark);
+  ell(ox + face * 4, bodyY - 8, el ? 6 : 5, 4, shell);
+  rect(ox + face * 2, bodyY - 11, 6, 2, shellLight);
+  // Ojos en dos filas y quelíceros visibles.
+  for (let i = 0; i < 3; i++) {
+    const ex = ox + face * (5 + (i % 2) * 2);
+    rect(ex, bodyY - 10 + Math.floor(i / 2) * 2, 2, 2, eye);
+  }
+  rect(ox + face * 7 - 1, bodyY - 4, 2, 3, shellDark);
+  rect(ox + face * 8, bodyY - 3, 2, 2, el ? '#f0b2a1' : '#c6b6d8');
+  rect(ox + face * 5, bodyY - 3, 2, 2, shellLight);
+  if (el) {
+    // Corona y marcas de veneno de la araña de élite.
+    rect(ox - 2, bodyY - 16, 2, 4, '#d7a54b');
+    rect(ox + 1, bodyY - 17, 2, 5, '#ffd45b');
+    rect(ox - 1, bodyY - 6, 3, 2, '#f2b94b');
+    if (b.state === 'shootWind') { ctx.globalAlpha = .7 + .3 * Math.sin(gt * 24); circ(ctx, ox + face * 9, bodyY - 3, 4, '#8be35a'); ctx.globalAlpha = 1; }
+  }
 }
 function drawBossSpider(b) {
   const ox = Math.round(b.x), oy = Math.round(b.y), rage = b.ph === 2, w = Math.floor(b.anim) & 1, up = b.state === 'windup' ? 6 : 0;
@@ -3472,7 +3513,8 @@ function shadow(x, y, w) {
 function drawPlayer(x, y, ang, fr, moving, sheathed) {
   const c = Math.cos(ang), s = Math.sin(ang);
   const dir = Math.abs(s) > Math.abs(c) ? (s > 0 ? 'D' : 'U') : 'S', m = c >= 0 ? 1 : -1;
-  const ox = Math.round(x), oy = Math.round(y);
+  const walkBob = moving ? Math.round(Math.sin(gt * 18) * .7) : 0;
+  const ox = Math.round(x), oy = Math.round(y) + walkBob;
   const r = (a, b, w, h, col) => { const X = (dir === 'S' && m < 0) ? -(a + w) : a; rect(ox + X, oy + b, w, h, col); };
   const HO = APP_HAIR[APPEAR.hair][0], HD = APP_HAIR[APPEAR.hair][1], SK = APP_SKIN[APPEAR.skin], TU = APP_CLOTH[APPEAR.cloth][0], TD = APP_CLOTH[APPEAR.cloth][1], BE = '#7a4a21', BO = '#5a3a22', EY = '#2a1a14', BL = '#dfe6ee', ST = APPEAR.style;
   const l1 = moving && fr ? 1 : 0, l2 = moving && !fr ? 1 : 0;

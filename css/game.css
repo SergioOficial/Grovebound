@@ -1082,3 +1082,78 @@ html,body{
   }
   #creditsPanel .credits-portrait { max-height:22dvh; width:auto; }
 }
+
+
+/* Grovebound 1.3.0 — panel de habilidades sin botones superpuestos */
+#inv .invCard {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:min(96vw,760px);
+  height:auto;
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14px);
+  min-height:0;
+  overflow:hidden;
+  padding-bottom:max(10px,env(safe-area-inset-bottom));
+}
+#inv .tabs { flex:0 0 auto; }
+#invBody {
+  display:block;
+  flex:1 1 auto;
+  min-height:0;
+  max-height:none;
+  margin:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  padding:2px 3px 12px;
+}
+#invBody > .pane { display:block; }
+#invBody > .pane.hidden { display:none; }
+#tabSk { min-height:0; padding-bottom:10px; }
+#skPts { position:sticky; top:0; z-index:4; padding:7px 5px; background:#17251b; }
+#skTree {
+  width:min(100%,360px);
+  height:230px;
+  min-height:230px;
+  margin:4px auto 12px;
+  overflow:visible;
+  touch-action:pan-y;
+}
+#skTree .lines { height:100%; }
+.skn { transform:translateZ(0); transition:transform .14s ease,filter .14s ease; }
+.skn:active { transform:scale(.94); }
+#invDetail {
+  position:relative;
+  z-index:2;
+  flex:0 0 auto;
+  min-height:0;
+  max-height:min(25dvh,180px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  margin:8px 0 4px;
+  padding:10px;
+  touch-action:pan-y;
+  -webkit-overflow-scrolling:touch;
+}
+#invDetail .db { flex-wrap:wrap; align-items:center; }
+#invDetail .db button { min-height:42px; max-width:100%; }
+#invClose {
+  position:relative !important;
+  inset:auto !important;
+  z-index:10;
+  display:block;
+  flex:0 0 auto !important;
+  width:100%;
+  min-height:50px;
+  margin:6px 0 0 !important;
+  transform:none;
+  box-shadow:0 4px 0 #a07d12;
+}
+@media (orientation:landscape) {
+  #inv .invCard { width:min(88vw,820px); }
+  #skTree { width:min(100%,390px); }
+  #invDetail { max-height:22dvh; }
+}
