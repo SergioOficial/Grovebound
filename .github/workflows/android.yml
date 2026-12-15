@@ -58,17 +58,19 @@ jobs:
           name: grovebound-apk
           path: app/build/outputs/apk/release/grovebound.apk
           if-no-files-found: error
-      - name: Publish Grovebound 1.4.3 release
+      - name: Publish Grovebound 1.4.4 release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.3
+          tag_name: v1.4.4
           target_commitish: main
-          name: Grovebound 1.4.3
+          name: Grovebound 1.4.4
           body: |
-            Grovebound 1.4.3
+            Grovebound 1.4.4
 
             Novedades:
+            - Pantallas LAN independientes: Crear abre la configuración de sala y Unirse abre la búsqueda de partidas.
+            - Navegación de regreso desde Crear y Unirse, con diseño adaptado a móvil y horizontal.
             - Salas LAN públicas y privadas, con contraseña numérica de 2 a 4 dígitos.
             - Descubrimiento automático de salas en la misma red Wi-Fi, sin escribir direcciones IP.
             - Salas de 2 a 8 jugadores; el anfitrión espera a los invitados e inicia la partida manualmente.
