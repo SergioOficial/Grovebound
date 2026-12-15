@@ -149,5 +149,11 @@ public class MainActivity extends Activity {
     super.onDestroy();
   }
 
-  @Override public void onBackPressed() { super.onBackPressed(); }
+  @Override public void onBackPressed() {
+    if (web != null) {
+      web.evaluateJavascript("window.GroveboundHandleBack && window.GroveboundHandleBack()", null);
+    } else {
+      super.onBackPressed();
+    }
+  }
 }
