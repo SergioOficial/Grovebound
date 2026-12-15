@@ -100,7 +100,7 @@ public class MainActivity extends Activity {
     }
     @JavascriptInterface public String joinRoom(String ip,String password,String name){
       try{Socket s=new Socket();s.connect(new InetSocketAddress(ip.trim(),TCP_PORT),5000);BufferedWriter w=new BufferedWriter(new OutputStreamWriter(s.getOutputStream(),StandardCharsets.UTF_8));JSONObject h=new JSONObject();h.put("type","join");h.put("password",password==null?"":password);h.put("name",name==null?"Jugador":name);w.write(h.toString());w.newLine();w.flush();
-        ClientConnection c=new ClientConnection(s,w);net.execute(()->c.read());return "OK";
+        ClientConnection c=new ClientConnection(s,w);activeClient=c;net.execute(()->c.read());return "OK";
       }catch(Exception e){return "ERROR: "+e.getMessage();}
     }
     @JavascriptInterface public boolean send(String message){
