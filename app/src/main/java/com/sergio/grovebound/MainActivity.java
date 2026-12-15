@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
       if(!"join".equals(hello.optString("type"))){socket.close();return;}
       String supplied=hello.optString("password","");
       if(roomPrivate&&!roomPassword.equals(supplied)){c.write("{\"type\":\"rejected\",\"reason\":\"Contraseña incorrecta\"}");c.close();return;}
-      if(!hosting||clients.size()+1>=maxPlayers){c.write("{\"type\":\"rejected\",\"reason\":\"La sala está llena o cerrada\"}");c.close();return;}
+      if(!hosting||clients.size()+1>=maxPlayers||gameStarted){c.write("{\"type\":\"rejected\",\"reason\":\"La sala está llena o cerrada\"}");c.close();return;}
       c.name=hello.optString("name","Jugador");socket.setSoTimeout(0);clients.add(c);
       c.write("{\"type\":\"joined\",\"players\":"+ (clients.size()+1)+",\"maxPlayers\":"+maxPlayers+"}");
       broadcastLobby();
@@ -114,7 +114,7 @@ public class MainActivity extends Activity {
         return activeClient!=null&&activeClient.write(message);
       }catch(Exception e){return false;}
     }
-    @JavascriptInterface public boolean startGame(){if(!hosting||gameStarted)return false;gameStarted=true;broadcast("{\"type\":\"gameStart\"}");return true;}
+    @JavascriptInterface public boolean startGame(){if(!hosting||gameStarted||clients.isEmpty())return false;gameStarted=true;broadcast("{\"type\":\"gameStart\"}");return true;}
     @JavascriptInterface public void disconnect(){if(hosting)closeRoom();if(activeClient!=null){activeClient.close();activeClient=null;}dispatch("{\"type\":\"disconnected\"}");}
   }
   private volatile ClientConnection activeClient;
