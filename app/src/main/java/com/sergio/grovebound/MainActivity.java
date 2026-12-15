@@ -24,7 +24,7 @@ public class MainActivity extends Activity {
   private volatile ServerSocket server;
   private volatile boolean hosting=false, roomPrivate=false, gameStarted=false;
   private volatile int maxPlayers=2;
-  private volatile String roomPassword="", roomName="Mundo Grovebound";
+  private volatile String roomPassword="", roomName="Mundo Grovebound", hostName="Anfitrión";
   private volatile DatagramSocket discoverySocket;
   private final Object sendLock=new Object();
 
@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
     try{Enumeration<NetworkInterface> ns=NetworkInterface.getNetworkInterfaces();while(ns.hasMoreElements()){NetworkInterface n=ns.nextElement();if(!n.isUp()||n.isLoopback())continue;Enumeration<InetAddress> as=n.getInetAddresses();while(as.hasMoreElements()){InetAddress a=as.nextElement();if(a instanceof Inet4Address&&!a.isLoopbackAddress()){String name=n.getName().toLowerCase(Locale.ROOT);if(name.contains("wlan")||name.contains("wifi"))return a.getHostAddress();}}}}catch(Exception ignored){} return "";
   }
   private JSONObject lobby(){
-    JSONObject o=new JSONObject();try{o.put("type","lobby");o.put("host",true);o.put("players",clients.size()+1);o.put("maxPlayers",maxPlayers);o.put("private",roomPrivate);o.put("started",gameStarted);o.put("name",roomName);}catch(Exception ignored){}return o;
+    JSONObject o=new JSONObject();try{o.put("type","lobby");o.put("host",true);o.put("players",clients.size()+1);o.put("maxPlayers",maxPlayers);o.put("private",roomPrivate);o.put("started",gameStarted);o.put("name",roomName);JSONArray names=new JSONArray();names.put(hostName);for(Client c:clients)if(c.alive)names.put(c.name);o.put("playerNames",names);}catch(Exception ignored){}return o;
   }
   private void broadcast(String line){for(Client c:clients)c.write(line);dispatch(line);}
   private void relayFrom(Client source,String line){for(Client target:clients)if(target!=source)target.write(line);dispatch(line);}
@@ -72,7 +72,7 @@ public class MainActivity extends Activity {
       String supplied=hello.optString("password","");
       if(roomPrivate&&!roomPassword.equals(supplied)){c.write("{\"type\":\"rejected\",\"reason\":\"Contraseña incorrecta\"}");c.close();return;}
       if(!hosting||clients.size()+1>=maxPlayers||gameStarted){c.write("{\"type\":\"rejected\",\"reason\":\"La sala está llena o cerrada\"}");c.close();return;}
-      c.name=hello.optString("name","Jugador");socket.setSoTimeout(0);clients.add(c);
+      String requestedName=hello.optString("name","Jugador").replaceAll("[\\r\\n]","").trim();if(requestedName.isEmpty())requestedName="Jugador";c.name=requestedName.length()>18?requestedName.substring(0,18):requestedName;socket.setSoTimeout(0);clients.add(c);
       c.write("{\"type\":\"joined\",\"players\":"+ (clients.size()+1)+",\"maxPlayers\":"+maxPlayers+"}");
       broadcastLobby();
       String line;while(c.alive&&(line=in.readLine())!=null){if(line.length()>250000)continue;JSONObject msg=new JSONObject(line);String type=msg.optString("type","");
@@ -81,11 +81,11 @@ public class MainActivity extends Activity {
     }catch(Exception ignored){}finally{if(c!=null)c.close();else try{socket.close();}catch(Exception ignored){}}
   }
   private class LanBridge{
-    @JavascriptInterface public String createRoom(int players,String password){
+    @JavascriptInterface public String createRoom(int players,String password,String name){
       try{
         closeRoom();maxPlayers=Math.max(2,Math.min(8,players));roomPrivate=password!=null&&!password.isEmpty();
         if(roomPrivate&&!password.matches("\\d{2,4}"))return "ERROR: La contraseña debe tener 2 a 4 dígitos.";
-        roomPassword=roomPrivate?password:"";gameStarted=false;server=new ServerSocket();server.setReuseAddress(true);server.bind(new InetSocketAddress(TCP_PORT),16);hosting=true;
+        roomPassword=roomPrivate?password:"";String cleanName=name==null?"Anfitrión":name.replaceAll("[\\r\\n]","").trim();if(cleanName.isEmpty())cleanName="Anfitrión";hostName=cleanName.length()>18?cleanName.substring(0,18):cleanName;gameStarted=false;server=new ServerSocket();server.setReuseAddress(true);server.bind(new InetSocketAddress(TCP_PORT),16);hosting=true;
         if(localAddress().isEmpty()){closeRoom();return "ERROR: Activa el Wi-Fi y vuelve a intentarlo.";}
         ServerSocket listening=server;net.execute(()->{while(hosting&&!listening.isClosed()){try{Socket s=listening.accept();net.execute(()->handleClient(s));}catch(Exception e){if(hosting)dispatch("{\"type\":\"error\",\"message\":\"Error aceptando jugador\"}");}}});
         net.execute(()->{
