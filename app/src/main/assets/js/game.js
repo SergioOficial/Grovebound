@@ -3341,7 +3341,7 @@ function drawSpider(b) {
     return;
   }
   const oval = (x, y, rx, ry, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x, y, Math.max(1, rx), Math.max(1, ry), 0, 0, TAU); ctx.fill(); };
-  const el = b.type === 'elite', ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
+  const ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
   const face = Math.cos(b.face || 0) >= 0 ? 1 : -1;
   const phase = (b.anim || 0) * (b.state === 'leap' ? 1.8 : 1);
   const step = Math.sin(phase), lift = Math.abs(Math.sin(phase)) > .45 ? 1 : 0;
