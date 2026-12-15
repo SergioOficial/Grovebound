@@ -76,12 +76,13 @@ cv.height = V * RENDER_SCALE;
 cv.style.imageRendering = 'auto';
 let ctx = cv.getContext('2d', { alpha: false });
 const SPRITE_BASE = 'assets/sprites/';
-const spriteSheets = { boar:new Image(), crab:new Image(), crow:new Image(), golem:new Image(), spider:new Image() };
+const spriteSheets = { boar:new Image(), crab:new Image(), crow:new Image(), golem:new Image(), spider:new Image(), spiderBoss:new Image() };
 spriteSheets.boar.src = SPRITE_BASE + 'boar-8-directions.png';
 spriteSheets.crab.src = SPRITE_BASE + 'crab-8-directions.png';
 spriteSheets.crow.src = SPRITE_BASE + 'crow-8-directions.png';
 spriteSheets.golem.src = SPRITE_BASE + 'golem-stone-8-directions.png';
 spriteSheets.spider.src = SPRITE_BASE + 'spider-8-directions.png';
+spriteSheets.spiderBoss.src = SPRITE_BASE + 'spider-boss-red-8-directions.png';
 const spiderSheet = spriteSheets.spider;
 function drawPixorSheet(img, b, width, height) {
   if (!img || !img.complete || !img.naturalWidth || img.naturalWidth < 8 || img.naturalHeight < 16) return false;
@@ -3339,12 +3340,14 @@ function drawSpider(b) {
     const frame = Math.floor((b.anim || 0) * 5) & 7;
     const cellW = 50, cellH = 48;
     const ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
-    const scale = el ? 0.82 : 0.72;
+    const scale = el ? 1.02 : 0.92;
     const dw = Math.round(cellW * scale), dh = Math.round(cellH * scale);
     ctx.save();
     ctx.imageSmoothingEnabled = false;
+    if (b.hp > 0 && b.max > 0 && b.hp / b.max <= 0.25) ctx.filter = 'sepia(1) saturate(8) hue-rotate(315deg)';
     ctx.drawImage(spiderSheet, direction * cellW, frame * cellH, cellW, cellH,
       ox - Math.round(dw / 2), oy - dh + 5, dw, dh);
+    ctx.filter = 'none';
     ctx.restore();
     if (b.flash > 0) {
       ctx.globalAlpha = .35;
@@ -3409,21 +3412,28 @@ function drawSpider(b) {
   }
 }
 function drawBossSpider(b) {
-  const ox = Math.round(b.x), oy = Math.round(b.y), rage = b.ph === 2, w = Math.floor(b.anim) & 1, up = b.state === 'windup' ? 6 : 0;
-  const BD = rage ? '#7a1f1f' : '#2b2733', BL = rage ? '#b33a3a' : '#4a4258', LG = rage ? '#4a1212' : '#1d1a24', EY = rage ? '#ffd23f' : '#ff4d4d';
-  for (let i = 0; i < 4; i++) {
-    const o = ((i + w) & 1) * 2; rect(ox - 26, oy - 18 + i * 5 - o - up, 14, 2, LG); rect(ox - 30, oy - 12 + i * 5 - o - up, 6, 2, LG);
-    rect(ox + 12, oy - 18 + i * 5 + o - up, 14, 2, LG); rect(ox + 24, oy - 12 + i * 5 + o - up, 6, 2, LG);
+  const ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
+  const angle = ((Number.isFinite(b.face) ? b.face : 0) + TAU) % TAU;
+  const direction = Math.round(angle / TAU * 8) & 7;
+  const frame = Math.floor((b.anim || 0) * (b.state === 'chase' || b.state === 'lunge' ? 5 : 3)) & 7;
+  const sheet = spriteSheets.spiderBoss;
+  if (sheet.complete && sheet.naturalWidth >= 8 && sheet.naturalHeight >= 16) {
+    const fw = sheet.naturalWidth / 8, fh = sheet.naturalHeight / 16;
+    const dw = Math.round(fw * 1.75), dh = Math.round(fh * 1.75);
+    ctx.save(); ctx.imageSmoothingEnabled = false;
+    if (b.hp > 0 && b.max > 0 && b.hp / b.max <= 0.2) ctx.filter = 'brightness(1.2) saturate(1.4)';
+    ctx.drawImage(sheet, direction * fw, frame * fh, fw, fh, ox - Math.round(dw / 2), oy - dh + 8, dw, dh);
+    ctx.restore();
+    if (b.flash > 0) { ctx.globalAlpha = .35; rect(ox - dw / 2, oy - dh + 8, dw, dh, '#ffffff'); ctx.globalAlpha = 1; }
+  } else {
+    const rage = b.ph === 2, BD = rage ? '#7a1f1f' : '#2b2733', BL = rage ? '#b33a3a' : '#4a4258';
+    rect(ox - 22, oy - 28, 44, 28, BD); rect(ox - 18, oy - 34, 36, 8, BL);
+    rect(ox - 12, oy - 30, 6, 5, '#ff4d4d'); rect(ox + 6, oy - 30, 6, 5, '#ff4d4d');
   }
-  rect(ox - 14, oy - 22, 28, 22, BD); rect(ox - 12, oy - 25, 24, 4, BL); rect(ox - 10, oy - 19, 20, 2, BL);
-  rect(ox - 3, oy - 18, 6, 11, '#d6202a'); rect(ox - 2, oy - 12, 4, 2, '#7a1010');
-  rect(ox - 8, oy - 31, 16, 9, BD); rect(ox - 7, oy - 32, 14, 2, BL);
-  rect(ox - 6, oy - 29, 3, 3, EY); rect(ox + 3, oy - 29, 3, 3, EY); rect(ox - 2, oy - 28, 2, 2, EY); rect(ox + 0, oy - 28, 2, 2, EY);
-  rect(ox - 6, oy - 22, 2, 4, '#e8e0c0'); rect(ox + 4, oy - 22, 2, 4, '#e8e0c0');
   if (b.state === 'cocoon' || b.state === 'cocoonIn') {
     const k = b.state === 'cocoonIn' ? clamp(1 - b.timer / .8, 0, 1) : 1;
-    ctx.globalAlpha = .55 + .35 * k; circ(ctx, ox, oy - 16, Math.round(10 + 20 * k), '#e6e6f0');
-    ctx.globalAlpha = .9 * k; for (let i = 0; i < 6; i++) rect(ox - 26 + i * 9 + (i % 2), oy - 36 + (i * 5) % 12, 1, 36, '#9a9ab0'); for (let i = 0; i < 4; i++) rect(ox - 24, oy - 32 + i * 9, 48, 1, '#9a9ab0');
+    ctx.globalAlpha = .55 + .35 * k; circ(ctx, ox, oy - 22, Math.round(14 + 25 * k), '#e6e6f0');
+    ctx.globalAlpha = .9 * k; for (let i = 0; i < 7; i++) rect(ox - 34 + i * 11, oy - 46 + (i * 5) % 14, 1, 48, '#9a9ab0'); for (let i = 0; i < 5; i++) rect(ox - 32, oy - 42 + i * 11, 64, 1, '#9a9ab0');
     ctx.globalAlpha = 1;
   }
 }
