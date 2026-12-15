@@ -471,3 +471,9 @@ html,body{
 .credits-card h2{color:#ffd23f;margin:0 0 18px}.credits-card p{line-height:1.55;margin:12px 0}.credits-card small{display:block;color:#c9b98e;margin:14px 0}.credits-note{font-size:12px;color:#c9bfa8}
 .character-name-label{display:block;margin:12px 0 5px;color:#f2e7ce;font-weight:800}
 .character-name-input{width:min(100%,260px);padding:11px 12px;border:2px solid #6b805d;border-radius:5px;background:#101a14;color:#fff;font:700 16px var(--font);touch-action:auto;user-select:text}
+
+/* Grovebound LAN beta */
+.lan-address{font-weight:900;color:#ffd23f;overflow-wrap:anywhere}
+#lanPanel .credits-card{gap:10px}
+#lanPanel input{display:block;margin:8px auto 12px}
+#lanPanel .mb{margin-top:7px}
