@@ -78,7 +78,7 @@ jobs:
             - Transporte LAN TCP con varios clientes y difusión de estados de jugadores.
             - Panel de noticias integrado, con actualización remota y caché para consultar noticias sin conexión.
             - Corrección de orientación de la animación diagonal del jabalí.
-                        - Controles horizontales repartidos entre ambos lados, cruceta de seis direcciones y doble toque para correr.
+            - Controles horizontales repartidos entre ambos lados, cruceta de seis direcciones y doble toque para correr.
             - Se conserva el cambio entre joystick y flechas y la orientación automática de pantalla.
 
             APK Android firmada: grovebound.apk
