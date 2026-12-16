@@ -2623,33 +2623,14 @@ function updateQuakes(dt) {
 /* ---- Dibujo de los enemigos nuevos y efectos de suelo ---- */
 function drawBat(b) {
   const ox = Math.round(b.x), oy = Math.round(b.y) - 13 - Math.round(Math.sin(b.t * 5) * 2);
-  // Aleteo continuo de cuatro poses: el JSON Pixor define el clip Fly,
-  // pero mientras no esté el modelo/atlas exportado usamos este sprite procedural.
-  const flap = Math.sin(b.anim * .72);
-  const lift = Math.round(flap * 4);
-  const spread = Math.round((1 - Math.abs(flap)) * 3);
-  const BD = '#3b2f4d', WM = '#54406b', WD = '#2a2038', WH = '#725987';
-  // Alas articuladas: hombro, membrana y punta cambian de altura cada aleteo.
-  rect(ox - 4, oy - 2, 4, 3, WD); rect(ox + 1, oy - 2, 4, 3, WD);
-  rect(ox - 8 - spread, oy - 4 - lift, 5 + spread, 3, WM);
-  rect(ox + 3, oy - 4 - lift, 5 + spread, 3, WM);
-  rect(ox - 12 - spread, oy - 5 - lift, 4, 3, WH);
-  rect(ox + 8, oy - 5 - lift, 4, 3, WH);
-  rect(ox - 10 - spread, oy - 2 - lift, 4, 3, WD);
-  rect(ox + 6, oy - 2 - lift, 4, 3, WD);
-  // Dedos y borde inferior de la membrana para dar lectura de ala de murciélago.
-  rect(ox - 11 - spread, oy + 1 - lift, 3, 2, WD);
-  rect(ox - 6, oy + 1 - Math.round(lift * .45), 3, 2, WD);
-  rect(ox + 3, oy + 1 - Math.round(lift * .45), 3, 2, WD);
-  rect(ox + 9, oy + 1 - lift, 3, 2, WD);
-  // Cuerpo y orejas.
+  const fl = Math.floor(b.anim) & 1, BD = '#3b2f4d', WM = '#54406b', WD = '#2a2038', wy = fl ? -4 : 1;
+  rect(ox - 10, oy + wy - 2, 8, 3, WM); rect(ox - 7, oy + wy + 1, 5, 2, WD); rect(ox - 13, oy + wy, 3, 2, WD);
+  rect(ox + 2, oy + wy - 2, 8, 3, WM); rect(ox + 2, oy + wy + 1, 5, 2, WD); rect(ox + 10, oy + wy, 3, 2, WD);
   rect(ox - 3, oy - 5, 6, 8, BD); rect(ox - 3, oy - 7, 2, 3, BD); rect(ox + 1, oy - 7, 2, 3, BD);
-  rect(ox - 2, oy - 5, 4, 2, '#514064');
   const eye = b.state === 'dive' || b.state === 'windup' ? '#ff2b2b' : '#ffd23f';
   rect(ox - 2, oy - 3, 1, 1, eye); rect(ox + 1, oy - 3, 1, 1, eye); rect(ox - 1, oy, 2, 1, '#ffffff');
 }
 function drawGolem(b) {
-  if (drawPixorSheet(spriteSheets.golem, b, 30, 32)) return;
   const ox = Math.round(b.x), oy = Math.round(b.y), up = b.state === 'windup', st = Math.floor(b.anim) & 1;
   const G1 = '#7d8590', G2 = '#6b727c', G3 = '#5d646e', GH = '#8a929c';
   rect(ox - 7, oy - 6 + (st ? 0 : 1), 5, 6 - (st ? 0 : 1), G3); rect(ox + 2, oy - 6 + (st ? 1 : 0), 5, 6 - (st ? 1 : 0), G3);
@@ -3396,87 +3377,13 @@ function drawSpiderFx() {
   }
 }
 function drawSpider(b) {
-  const el = b.type === 'elite';
-  /* La araña élite usa su hoja roja desde el primer fotograma; nunca se tiñe
-     la araña normal al perder vida. Ambas hojas conservan las mismas 8×16 celdas. */
-  const sheet = el ? spriteSheets.spiderBoss : spiderSheet;
-  const spiderGrid = getSpriteFrameSize(sheet, 8, 16);
-  if (spiderGrid) {
-    const angle = ((Number.isFinite(b.face) ? b.face : 0) + TAU) % TAU;
-    const direction = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
-    const moving = (b.state === 'chase' && !P.dead && Math.hypot(P.x - b.x, P.y - b.y) > 22) || b.state === 'leap';
-    // Ocho columnas direccionales y dieciséis filas de animación.
-    const frame = moving ? Math.floor((Number(b.anim) || 0) * 5) % spiderGrid.rows : 0;
-    const cellW = spiderGrid.fw, cellH = spiderGrid.fh;
-    const ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
-    const scale = el ? 1.02 : 0.92;
-    const dw = Math.round(cellW * scale), dh = Math.round(cellH * scale);
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(sheet, direction * cellW, frame * cellH, cellW, cellH,
-      ox - Math.round(dw / 2), oy - dh + 5, dw, dh);
-    ctx.restore();
-    if (b.flash > 0) {
-      ctx.globalAlpha = .35;
-      rect(ox - dw / 2, oy - dh + 5, dw, dh, '#ffffff');
-      ctx.globalAlpha = 1;
-    }
-    if (el && b.state === 'shootWind') {
-      ctx.globalAlpha = .7 + .3 * Math.sin(gt * 24);
-      circ(ctx, ox, oy - dh / 2, 4, '#8be35a');
-      ctx.globalAlpha = 1;
-    }
-    return;
-  }
-  const oval = (x, y, rx, ry, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x, y, Math.max(1, rx), Math.max(1, ry), 0, 0, TAU); ctx.fill(); };
-  const ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
-  const face = Math.cos(b.face || 0) >= 0 ? 1 : -1;
-  const phase = (b.anim || 0) * (b.state === 'leap' ? 1.8 : 1);
-  const step = Math.sin(phase), lift = Math.abs(Math.sin(phase)) > .45 ? 1 : 0;
+  const el = b.type === 'elite', ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
+  const BD = el ? '#7a2a2a' : '#2b2733', BL = el ? '#b04040' : '#443d52', LG = el ? '#5a1c1c' : '#1d1a24', EY = el ? '#ffd23f' : '#ff4d4d', w = Math.floor(b.anim) & 1, e = el ? 1 : 0;
   const wind = b.state === 'biteWind' || b.state === 'shootWind' || b.state === 'leapwind';
-  const hurt = b.flash > 0, crouch = wind ? 2 : b.state === 'recover' ? 1 : 0;
-  const shell = el ? '#782d35' : '#282638', shellLight = el ? '#c45b62' : '#514b69';
-  const shellDark = el ? '#3d1721' : '#171724', leg = el ? '#4b202a' : '#171722';
-  const glow = el ? '#ffd45b' : '#ff6477', eye = hurt ? '#ffffff' : glow;
-  const bodyY = oy - crouch + (b.state === 'leap' ? -2 : 0);
-  // Abdomen grande con placas y reflejos.
-  ctx.globalAlpha = .22; circ(ctx, ox - face * 2, oy + 1, el ? 12 : 9, '#000000'); ctx.globalAlpha = 1;
-  oval(ox - face * 2, bodyY - 6, el ? 10 : 8, el ? 7 : 6, shellDark);
-  oval(ox - face * 2, bodyY - 7, el ? 9 : 7, el ? 6 : 5, shell);
-  rect(ox - face * 5 - 1, bodyY - 10, 5, 2, shellLight);
-  rect(ox - face * 3 - 2, bodyY - 7, 3, 2, el ? '#e18a7b' : '#77718e');
-  // Ocho patas articuladas: segmentos superiores e inferiores alternan al caminar.
-  for (let i = 0; i < 4; i++) {
-    const row = i * 2, swing = ((i & 1) ? -step : step) * (b.state === 'leap' ? 2 : 1.5);
-    const y = bodyY - 8 + row * 1.35 + (i % 2 ? lift : 0);
-    const side = i < 2 ? -1 : 1, sx = ox + side * (5 + (i % 2) * 2);
-    const reach = 5 + i * 1.5, kneeX = sx + side * (reach + swing);
-    const kneeY = y - 2 + (i % 2 ? swing : -swing);
-    const footX = kneeX + side * (4 + i * .5), footY = y + 2 + (wind ? -2 : 0);
-    rect(Math.min(sx, kneeX), Math.round(y), Math.max(2, Math.abs(kneeX - sx) + 1), 2, leg);
-    rect(Math.round(kneeX), Math.round(kneeY), Math.max(2, Math.abs(footX - kneeX) + 1), 2, leg);
-    rect(Math.round(footX - side), Math.round(footY), 2, 1, shellLight);
-    rect(Math.round(kneeX - side), Math.round(kneeY - 1), 2, 1, shellLight);
-  }
-  // Cefalotórax y cabeza.
-  oval(ox + face * 4, bodyY - 7, el ? 7 : 6, 5, shellDark);
-  oval(ox + face * 4, bodyY - 8, el ? 6 : 5, 4, shell);
-  rect(ox + face * 2, bodyY - 11, 6, 2, shellLight);
-  // Ojos en dos filas y quelíceros visibles.
-  for (let i = 0; i < 3; i++) {
-    const ex = ox + face * (5 + (i % 2) * 2);
-    rect(ex, bodyY - 10 + Math.floor(i / 2) * 2, 2, 2, eye);
-  }
-  rect(ox + face * 7 - 1, bodyY - 4, 2, 3, shellDark);
-  rect(ox + face * 8, bodyY - 3, 2, 2, el ? '#f0b2a1' : '#c6b6d8');
-  rect(ox + face * 5, bodyY - 3, 2, 2, shellLight);
-  if (el) {
-    // Corona y marcas de veneno de la araña de élite.
-    rect(ox - 2, bodyY - 16, 2, 4, '#d7a54b');
-    rect(ox + 1, bodyY - 17, 2, 5, '#ffd45b');
-    rect(ox - 1, bodyY - 6, 3, 2, '#f2b94b');
-    if (b.state === 'shootWind') { ctx.globalAlpha = .7 + .3 * Math.sin(gt * 24); circ(ctx, ox + face * 9, bodyY - 3, 4, '#8be35a'); ctx.globalAlpha = 1; }
-  }
+  for (let i = 0; i < 4; i++) { const o = ((i + w) & 1) ? 1 : 0; rect(ox - 10 - e, oy - 8 + i * 2 - o - (wind ? 1 : 0), 6 + e, 1, LG); rect(ox + 4, oy - 8 + i * 2 + o - (wind ? 1 : 0), 6 + e, 1, LG); }
+  rect(ox - 5, oy - 8, 10, 7 + e, BD); rect(ox - 4, oy - 9, 8, 2, BL);
+  rect(ox - 3, oy - 11 - e, 6, 4, BD); rect(ox - 2, oy - 10 - e, 1, 1, wind ? '#ffffff' : EY); rect(ox + 1, oy - 10 - e, 1, 1, wind ? '#ffffff' : EY);
+  if (el) { rect(ox - 1, oy - 6, 2, 2, '#ffd23f'); rect(ox - 3, oy - 3, 6, 1, '#7a1a1a'); }
 }
 function drawBossSpider(b) {
   const ox = Math.round(b.x), oy = Math.round(b.y) - Math.round(b.z || 0);
@@ -3718,7 +3625,6 @@ function drawPlayer(x, y, ang, fr, moving, sheathed) {
 }
 
 function drawBoar(b) {
-  if ((!b.type || b.type === 'boar') && drawPixorSheet(boarSprite, b, 28, 28)) return;
   if (b.type === 'bat') return drawBat(b);
   if (b.type === 'golem') return drawGolem(b);
   if (b.type === 'spider' || b.type === 'elite') return drawSpider(b);
@@ -5627,7 +5533,6 @@ function updateCrab(b, dt) {
   b.face = Math.cos(b.dir || 0) >= 0 ? 0 : Math.PI;
 }
 function drawCrab(b) {
-  if (drawPixorSheet(spriteSheets.crab, b, 24, 24)) return;
   const ox = Math.round(b.x), oy = Math.round(b.y), f = Math.floor(b.anim) & 1;
   rect(ox - 4, oy - 3, 8, 4, '#d6452a'); rect(ox - 3, oy - 4, 6, 1, '#ef6a4a'); rect(ox - 2, oy - 6, 1, 2, '#d6452a'); rect(ox + 1, oy - 6, 1, 2, '#d6452a'); rect(ox - 2, oy - 7, 1, 1, '#101018'); rect(ox + 1, oy - 7, 1, 1, '#101018');
   rect(ox - 7, oy - 4 - f, 3, 2, '#ef6a4a'); rect(ox + 4, oy - 4 - (1 - f), 3, 2, '#ef6a4a');
